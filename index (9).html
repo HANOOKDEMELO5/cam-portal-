@@ -1,0 +1,3240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#020409"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="CCS"/>
+<link rel="manifest" id="mf-link"/>
+<title>CCS — Attendance Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ═══════════════════════════════════════════════════════
+//  SUPABASE CONFIG — Replace these with your credentials
+//  Get them from: https://supabase.com → Project Settings → API
+// ═══════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://ndynhswpfobheoditvjy.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5keW5oc3dwZm9iaGVvZGl0dmp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDk0NzU2MDAsImV4cCI6MjA2NTA1MTYwMH0.your_actual_key';
+const _sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+</script>
+<style>
+/* ═══════════════════════════════════════════════
+   CCS Attendance Portal v11 — Cambridge Cloud Solutions
+   LIGHT theme (default) + DARK theme toggle
+   Brand: Red #D40019  Blue #0A4FD4
+═══════════════════════════════════════════════ */
+
+/* ── LIGHT THEME (default) ── */
+:root{
+  --bg:#F5F7FA; --bg2:#FFFFFF; --bg3:#EEF1F8; --bg4:#E3E8F4;
+  --glass:rgba(255,255,255,.9); --glass2:rgba(255,255,255,.98); --glass3:#fff;
+  --edge:rgba(0,0,0,.09); --edge2:rgba(0,0,0,.15); --edge3:rgba(0,0,0,.25);
+  --shadow:0 1px 4px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.05);
+  --shadow2:0 2px 8px rgba(0,0,0,.1),0 8px 32px rgba(0,0,0,.08);
+
+  --red:#D40019; --red2:#E8001F; --red-dim:rgba(212,0,25,.1); --red-glow:rgba(212,0,25,.2);
+  --blue:#0A4FD4; --blue2:#1053E8; --blue-dim:rgba(10,79,212,.1); --blue-glow:rgba(10,79,212,.2);
+  --cyan:var(--blue2); --cyan2:#1053E8; --cyan-dim:var(--blue-dim); --cyan-glow:var(--blue-glow);
+
+  --green:#16A34A; --green2:#15803D; --green-dim:rgba(22,163,74,.1); --green-glow:rgba(22,163,74,.2);
+  --amber:#B45309; --amber-dim:rgba(180,83,9,.1);
+  --rose:#DC2626; --rose-dim:rgba(220,38,38,.1);
+  --violet:#6D28D9; --violet-dim:rgba(109,40,217,.1);
+  --sky:#1D4ED8;
+
+  --txt:#0F172A; --txt2:#334155; --txt3:#64748B; --txt4:#94A3B8;
+  --void:var(--bg); --void2:var(--bg2); --void3:var(--bg3); --void4:var(--bg4);
+
+  --r:10px; --r2:14px; --r3:18px;
+  --font:'DM Sans',sans-serif; --display:'Syne',sans-serif; --mono:'JetBrains Mono',monospace;
+  --nav-h:66px;
+}
+
+/* ── DARK THEME ── */
+body.dark{
+  --bg:#03050A; --bg2:#06080F; --bg3:#080C18; --bg4:#0C1220;
+  --glass:rgba(255,255,255,.04); --glass2:rgba(255,255,255,.07); --glass3:rgba(255,255,255,.12);
+  --edge:rgba(255,255,255,.08); --edge2:rgba(255,255,255,.14); --edge3:rgba(255,255,255,.26);
+  --shadow:0 2px 8px rgba(0,0,0,.4); --shadow2:0 4px 20px rgba(0,0,0,.5);
+
+  --red:#E8001F; --red2:#FF2040; --red-dim:rgba(232,0,31,.16); --red-glow:rgba(232,0,31,.3);
+  --blue:#1A6AFF; --blue2:#3A80FF; --blue-dim:rgba(26,106,255,.16); --blue-glow:rgba(26,106,255,.3);
+  --cyan:var(--blue2); --cyan2:#5A9AFF; --cyan-dim:var(--blue-dim); --cyan-glow:var(--blue-glow);
+
+  --green:#39FF14; --green2:#70FF50; --green-dim:rgba(57,255,20,.12); --green-glow:rgba(57,255,20,.2);
+  --amber:#FFB340; --amber-dim:rgba(255,179,64,.14);
+  --rose:#FF3D71; --rose-dim:rgba(255,61,113,.14);
+  --violet:#B366FF; --violet-dim:rgba(179,102,255,.14);
+  --sky:#60A5FA;
+
+  --txt:#EEF4FF; --txt2:#A8C0E0; --txt3:#6080A0; --txt4:#304060;
+  --void:#03050A; --void2:#06080F; --void3:#080C18; --void4:#0C1220;
+}
+
+/* ── RESET ── */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--font);min-height:100vh;overflow-x:hidden;font-size:14px;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+
+/* ── SUBTLE GRID BG ── */
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(10,79,212,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(10,79,212,.03) 1px,transparent 1px);background-size:44px 44px}
+body.dark::after{background-image:linear-gradient(rgba(58,128,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(58,128,255,.05) 1px,transparent 1px)}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ── AMBIENT ORBS ── */
+#amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(120px)}
+.o1{width:600px;height:600px;background:radial-gradient(circle,rgba(212,0,25,.07),transparent 65%);top:-200px;left:-150px;animation:orb1 22s ease-in-out infinite;opacity:.8}
+.o2{width:500px;height:500px;background:radial-gradient(circle,rgba(10,79,212,.06),transparent 65%);bottom:-150px;right:-100px;animation:orb2 18s ease-in-out infinite;opacity:.8}
+.o3{width:300px;height:300px;background:radial-gradient(circle,rgba(109,40,217,.04),transparent 65%);top:45%;left:55%;animation:orb3 26s ease-in-out infinite;opacity:.7}
+body.dark .o1{background:radial-gradient(circle,rgba(232,0,31,.15),transparent 65%);opacity:.7}
+body.dark .o2{background:radial-gradient(circle,rgba(58,128,255,.13),transparent 65%);opacity:.7}
+body.dark .o3{background:radial-gradient(circle,rgba(179,102,255,.1),transparent 65%);opacity:.6}
+@keyframes orb1{0%,100%{transform:translate(0,0)}33%{transform:translate(50px,-60px)}66%{transform:translate(-30px,40px)}}
+@keyframes orb2{0%,100%{transform:translate(0,0)}40%{transform:translate(-40px,50px)}70%{transform:translate(20px,-30px)}}
+@keyframes orb3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-50px,30px) scale(1.15)}}
+
+/* ── INSTALL BANNER ── */
+#inst-bar{display:none;position:relative;z-index:300;background:linear-gradient(90deg,var(--blue),var(--red2));padding:8px 16px;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:11px;font-weight:600;color:#fff}
+#inst-bar.show{display:flex}
+.inst-btn{background:#fff;color:var(--blue);border:none;border-radius:7px;padding:4px 14px;font-weight:800;font-size:11px;cursor:pointer;font-family:var(--font)}
+#inst-x{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px;font-family:var(--font)}
+
+/* ── HEADER ── */
+.hdr{position:sticky;top:0;z-index:200;height:62px;background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--edge);display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+body.dark .hdr{background:rgba(3,5,10,.97);border-bottom-color:rgba(232,0,31,.15);box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo-box{width:40px;height:40px;border-radius:10px;flex-shrink:0;background:#fff;border:1px solid rgba(212,0,25,.12);box-shadow:0 2px 8px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px}
+.brand-name{font-family:var(--display);font-size:15px;font-weight:800;letter-spacing:-.3px;line-height:1.2;background:linear-gradient(90deg,var(--red2),var(--blue2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand-sub{font-size:9px;color:var(--txt3);font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+.hdr-time-wrap{text-align:right}
+.hdr-t{font-family:var(--mono);font-size:18px;font-weight:700;letter-spacing:1.5px;line-height:1;background:linear-gradient(90deg,var(--red2),var(--blue2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr-d{font-size:9px;color:var(--txt3);margin-top:2px;font-weight:500}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:200;height:var(--nav-h);background:rgba(255,255,255,.97);backdrop-filter:blur(20px);border-top:1px solid var(--edge);display:flex;align-items:center;padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -2px 12px rgba(0,0,0,.06)}
+body.dark .bnav{background:rgba(3,5,10,.98);box-shadow:0 -2px 12px rgba(0,0,0,.4)}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:6px 2px;background:none;border:none;font-family:var(--font);font-size:8px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--txt3);transition:color .2s;position:relative}
+.bni i{font-size:17px;transition:all .25s}
+.bni.on{color:var(--blue2)}
+.bni.on i{color:var(--blue2);transform:translateY(-3px)}
+.bni.on::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:22px;height:2.5px;border-radius:2px;background:linear-gradient(90deg,var(--red2),var(--blue2))}
+.bni .bdot{position:absolute;top:5px;right:calc(50% - 16px);width:5px;height:5px;border-radius:50%;background:var(--rose);display:none}
+.bni .bdot.on{display:block}
+
+/* ── MAIN ── */
+.main{position:relative;z-index:1;padding:16px 14px 86px;max-width:900px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+.page.active>*{animation:staggerIn .35s ease both}
+.page.active>*:nth-child(1){animation-delay:.04s}.page.active>*:nth-child(2){animation-delay:.09s}.page.active>*:nth-child(3){animation-delay:.14s}.page.active>*:nth-child(4){animation-delay:.19s}.page.active>*:nth-child(5){animation-delay:.24s}.page.active>*:nth-child(6){animation-delay:.29s}
+@keyframes staggerIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PAGE HEADER ── */
+.pg-hd{margin-bottom:18px}
+.pg-hd h1{font-family:var(--display);font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1;color:var(--txt)}
+.pg-hd p{font-size:11px;color:var(--txt3);margin-top:5px;font-weight:500}
+
+/* ── GLASS PANEL ── */
+.panel{background:var(--glass2);border:1px solid var(--edge);border-radius:var(--r3);overflow:hidden;position:relative;transition:border-color .2s,box-shadow .2s;box-shadow:var(--shadow)}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red2),transparent,var(--blue2));pointer-events:none;opacity:.5}
+.panel:hover{border-color:var(--edge2);box-shadow:var(--shadow2)}
+body.dark .panel{background:var(--glass);box-shadow:none}
+.panel-hd{padding:13px 16px;border-bottom:1px solid var(--edge);display:flex;align-items:center;gap:9px;font-family:var(--display);font-size:14px;font-weight:700;color:var(--txt);letter-spacing:.2px}
+.pico{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.ms-a{margin-left:auto}
+
+/* ── STAT CARDS ── */
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.sc{background:var(--glass2);border:1px solid var(--edge);border-radius:var(--r2);padding:16px 14px;position:relative;overflow:hidden;transition:.2s;box-shadow:var(--shadow)}
+body.dark .sc{background:var(--glass)}
+.sc::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px}
+.sc:nth-child(1)::before{background:var(--green)}
+.sc:nth-child(2)::before{background:var(--amber)}
+.sc:nth-child(3)::before{background:var(--rose)}
+.sc:nth-child(4)::before{background:var(--blue2)}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--shadow2)}
+.sc-ico{font-size:18px;margin-bottom:6px}
+.sc-val{font-family:var(--mono);font-size:30px;font-weight:700;line-height:1;margin-bottom:2px}
+.sc-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--txt3)}
+
+/* ── CLOCK HERO ── */
+.clock-hero{border-radius:var(--r3);background:linear-gradient(135deg,rgba(212,0,25,.06),rgba(10,79,212,.06));border:1px solid rgba(10,79,212,.12);padding:28px 20px 22px;text-align:center;margin-bottom:14px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+body.dark .clock-hero{background:linear-gradient(135deg,rgba(232,0,31,.06),rgba(58,128,255,.05));border-color:rgba(232,0,31,.15)}
+.clock-hero::after{content:'';position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--red2),var(--blue2),transparent);animation:scan 5s ease-in-out infinite;opacity:.5}
+@keyframes scan{0%{top:0%;opacity:0}10%{opacity:.8}90%{opacity:.8}100%{top:100%;opacity:0}}
+.hero-time{font-family:var(--mono);font-size:60px;font-weight:700;letter-spacing:4px;line-height:1;background:linear-gradient(90deg,var(--red2),var(--blue2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:timePulse 4s ease-in-out infinite}
+@keyframes timePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
+.hero-date{font-size:12px;color:var(--txt3);margin-top:4px;font-weight:500}
+.hero-btns{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.btn-ci{background:linear-gradient(135deg,var(--green),#15803D);color:#fff;border:none;border-radius:var(--r2);padding:12px 24px;font-family:var(--display);font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.2s;box-shadow:0 4px 16px rgba(22,163,74,.25)}
+.btn-ci:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(22,163,74,.35)}
+.btn-co{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border:none;border-radius:var(--r2);padding:12px 24px;font-family:var(--display);font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.2s;box-shadow:0 4px 16px rgba(212,0,25,.25)}
+.btn-co:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(212,0,25,.35)}
+
+/* ── STATUS PILL ── */
+.status-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:20px;background:var(--bg3);border:1px solid var(--edge);font-size:11px;font-weight:600;color:var(--txt2);margin-top:12px}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--txt3)}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+
+/* ── FORM INPUTS ── */
+.lbl{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--txt3);margin-bottom:5px}
+.inp{display:block;width:100%;background:var(--bg);border:1.5px solid var(--edge2);border-radius:var(--r);padding:10px 12px;font-size:13px;font-family:var(--font);color:var(--txt);transition:border-color .2s,box-shadow .2s;outline:none}
+body.dark .inp{background:rgba(255,255,255,.04);border-color:var(--edge2)}
+.inp:focus{border-color:var(--blue2);box-shadow:0 0 0 3px var(--blue-dim)}
+.inp::placeholder{color:var(--txt4)}
+textarea.inp{resize:vertical;min-height:72px;line-height:1.5}
+select.inp{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2364748B'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:var(--r);font-family:var(--font);font-weight:700;font-size:12px;cursor:pointer;transition:.2s;border:1.5px solid transparent;letter-spacing:.2px;text-decoration:none;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-a{background:linear-gradient(135deg,var(--green),#15803D);color:#fff;box-shadow:0 3px 12px rgba(22,163,74,.2);border:none}
+.btn-a:hover{box-shadow:0 6px 20px rgba(22,163,74,.3)}
+.btn-r{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 3px 12px rgba(212,0,25,.2);border:none}
+.btn-r:hover{box-shadow:0 6px 20px rgba(212,0,25,.3)}
+.btn-p{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;box-shadow:0 3px 12px rgba(10,79,212,.2);border:none}
+.btn-p:hover{box-shadow:0 6px 20px rgba(10,79,212,.3)}
+.btn-c{background:var(--bg3);border:1.5px solid var(--edge2);color:var(--txt2)}
+.btn-c:hover{background:var(--bg4);border-color:var(--edge3)}
+body.dark .btn-c{background:var(--glass2);border-color:var(--edge2)}
+.btn-lime{background:var(--green-dim);border:1.5px solid rgba(22,163,74,.3);color:var(--green2)}
+.btn-sky{background:var(--blue-dim);border:1.5px solid rgba(10,79,212,.3);color:var(--blue2)}
+.btn-g{background:linear-gradient(135deg,var(--green),#15803D);color:#fff;box-shadow:0 3px 12px rgba(22,163,74,.2);border:none}
+.btn-g:hover{box-shadow:0 6px 20px rgba(22,163,74,.3)}
+.ibtn{width:30px;height:30px;border-radius:8px;border:none;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;justify-content:center;transition:.15s;flex-shrink:0}
+.ibtn:hover{transform:scale(1.1)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.bP{background:rgba(22,163,74,.1);color:var(--green2);border:1px solid rgba(22,163,74,.25)}
+.bL{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(180,83,9,.25)}
+.bA{background:var(--rose-dim);color:var(--rose);border:1px solid rgba(220,38,38,.25)}
+.bV{background:var(--violet-dim);color:var(--violet);border:1px solid rgba(109,40,217,.25)}
+.bC{background:var(--blue-dim);color:var(--blue2);border:1px solid rgba(10,79,212,.25)}
+.bN{background:var(--bg3);color:var(--txt2);border:1px solid var(--edge)}
+.bOK{background:rgba(22,163,74,.1);color:var(--green2);border:1px solid rgba(22,163,74,.25)}
+.bREJ{background:var(--rose-dim);color:var(--rose);border:1px solid rgba(220,38,38,.25)}
+.bPEN{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(180,83,9,.25)}
+.ot-tag{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:5px;background:var(--blue-dim);color:var(--blue2);border:1px solid rgba(10,79,212,.25);font-size:9px;font-weight:800;font-family:var(--mono)}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl thead th{padding:9px 11px;font-size:8px;text-transform:uppercase;letter-spacing:.9px;color:var(--txt3);font-weight:800;border-bottom:1px solid var(--edge);white-space:nowrap;background:var(--bg3);font-family:var(--display)}
+body.dark .tbl thead th{background:rgba(0,0,0,.3)}
+.tbl tbody td{padding:10px 11px;border-bottom:1px solid var(--edge);vertical-align:middle;color:var(--txt)}
+.tbl tbody tr{transition:background .12s;animation:rowSlide .2s ease both}
+.tbl tbody tr:hover{background:rgba(10,79,212,.03)}
+body.dark .tbl tbody tr:hover{background:rgba(58,128,255,.05)}
+.tbl tbody tr:last-child td{border-bottom:none}
+@keyframes rowSlide{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+.rL{background:rgba(180,83,9,.04)!important}.rA{background:rgba(220,38,38,.04)!important}
+.rOK{background:rgba(22,163,74,.04)!important}.rPEN{background:rgba(180,83,9,.04)!important}
+.rREJ{background:rgba(220,38,38,.04)!important}.rSUN{background:rgba(10,79,212,.04)!important}
+body.dark .rL{background:rgba(255,179,64,.04)!important}body.dark .rA{background:rgba(255,61,113,.04)!important}
+
+/* ── AVATAR ── */
+.av{width:29px;height:29px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:white;flex-shrink:0;font-family:var(--display)}
+
+/* ── TOAST ── */
+#toast-c{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column-reverse;align-items:center;gap:5px;width:min(360px,92vw);pointer-events:none}
+.t-item{background:rgba(255,255,255,.97);border:1.5px solid var(--edge);backdrop-filter:blur(20px);padding:10px 16px;border-radius:var(--r);font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;animation:tIn .25s ease,tOut .25s 2.9s ease forwards;width:100%;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.12);color:var(--txt)}
+body.dark .t-item{background:rgba(6,8,15,.97);border-color:var(--edge2)}
+.t-item i{font-size:13px;flex-shrink:0}
+@keyframes tIn{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes tOut{to{opacity:0;transform:translateY(12px) scale(.95)}}
+.tS{border-color:rgba(22,163,74,.5)!important;color:var(--green2)!important}
+.tE{border-color:rgba(220,38,38,.5)!important;color:var(--rose)!important}
+.tW{border-color:rgba(180,83,9,.5)!important;color:var(--amber)!important}
+.tI{border-color:rgba(10,79,212,.4)!important;color:var(--blue2)!important}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(8px);z-index:500;display:none;align-items:center;justify-content:center;padding:14px}
+.overlay.open{display:flex}
+body.dark .overlay{background:rgba(0,0,0,.8)}
+.mbox{background:var(--bg2);border:1px solid var(--edge2);border-radius:var(--r3);padding:22px;max-width:440px;width:100%;box-shadow:var(--shadow2),0 0 0 1px rgba(212,0,25,.06);animation:mIn .28s cubic-bezier(.34,1.56,.64,1);max-height:92vh;overflow-y:auto}
+body.dark .mbox{background:linear-gradient(135deg,var(--void2),var(--void3))}
+.mbox::-webkit-scrollbar{width:3px}.mbox::-webkit-scrollbar-thumb{background:var(--edge2);border-radius:2px}
+@keyframes mIn{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.m-hd{font-family:var(--display);font-size:20px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px;color:var(--txt)}
+.modal-clock{text-align:center;background:var(--blue-dim);border:1px solid rgba(10,79,212,.2);border-radius:var(--r2);padding:12px 10px;margin-bottom:14px;position:relative;overflow:hidden}
+.modal-time{font-family:var(--mono);font-size:32px;font-weight:700;color:var(--blue2);letter-spacing:2px;line-height:1}
+.modal-date-str{font-size:9px;color:var(--txt3);margin-top:3px}
+.late-warn{background:var(--amber-dim);border:1px solid rgba(180,83,9,.2);border-radius:var(--r);padding:10px 13px;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px;font-size:11px;color:var(--amber);animation:staggerIn .3s ease}
+
+/* ── PROGRESS ── */
+.prog{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;min-width:36px}
+.prog-f{height:100%;border-radius:2px;transition:width .7s cubic-bezier(.34,1,.64,1)}
+
+/* ── NOTICE CARDS ── */
+.n-card{background:var(--glass2);border:1px solid var(--edge);border-radius:var(--r2);padding:14px;margin-bottom:9px;position:relative;transition:border-color .2s,box-shadow .2s;animation:staggerIn .3s ease;box-shadow:var(--shadow)}
+body.dark .n-card{background:var(--glass)}
+.n-card:hover{border-color:var(--edge2);box-shadow:var(--shadow2)}
+.n-card.pinned{border-color:rgba(180,83,9,.3);background:rgba(180,83,9,.03)}
+.n-unread{position:absolute;top:13px;right:13px;width:7px;height:7px;border-radius:50%;background:var(--rose);animation:livePulse 2s infinite}
+.n-meta{font-size:9px;color:var(--txt3);margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* ── FILTER CHIPS ── */
+.fbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fchip{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:20px;font-size:9px;font-weight:800;cursor:pointer;border:1.5px solid var(--edge);background:var(--bg3);color:var(--txt3);transition:.15s;font-family:var(--font);letter-spacing:.4px;text-transform:uppercase}
+.fchip.on{background:var(--blue-dim);border-color:rgba(10,79,212,.35);color:var(--blue2)}
+.fchip:hover{border-color:var(--edge2);color:var(--txt)}
+
+/* ── WA BUTTON ── */
+.wa-btn{background:linear-gradient(135deg,#0a4a30,#0e7a40);border:1px solid rgba(37,211,102,.3);color:#50f090;border-radius:var(--r);padding:7px 13px;font-family:var(--font);font-weight:700;font-size:11px;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:6px}
+.wa-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(37,211,102,.2)}
+
+/* ── HELPERS ── */
+hr.div{border:none;border-top:1px solid var(--edge);margin:14px 0}
+.mb{margin-bottom:12px}.row{display:flex;flex-wrap:wrap;margin:-4px}.c12{width:100%;padding:4px}.c6{width:50%;padding:4px}.csm6{width:100%;padding:4px}
+@media(min-width:480px){.csm6{width:50%}}
+.ow{overflow-x:auto}.w100{width:100%}.flex{display:flex}.fwrap{flex-wrap:wrap}.fgrow{flex:1}.aic{align-items:center}.gap8{gap:8px}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:var(--bg3)}::-webkit-scrollbar-thumb{background:var(--edge2);border-radius:4px}
+
+/* ── INSTALL GUIDE ── */
+.ig-step{display:flex;align-items:flex-start;gap:12px;padding:11px 13px;margin-bottom:8px;background:var(--bg3);border:1px solid var(--edge);border-radius:var(--r);transition:border-color .2s}
+body.dark .ig-step{background:var(--glass)}
+.ig-step:hover{border-color:var(--edge2)}
+.ig-num{width:28px;height:28px;border-radius:8px;flex-shrink:0;background:var(--blue-dim);border:1px solid rgba(10,79,212,.3);color:var(--blue2);font-family:var(--display);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ig-txt{font-size:12px;color:var(--txt);line-height:1.5}
+.ig-txt strong{font-size:13px;font-weight:700;display:block;margin-bottom:2px}
+.ig-txt span{color:var(--txt3);font-size:11px}
+
+/* ── APP LOGIN SCREEN ── */
+#app-login{position:fixed;inset:0;z-index:9000;background:linear-gradient(135deg,#F5F7FA 0%,#EEF2FF 50%,#FEF2F2 100%);display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .4s}
+body.dark #app-login{background:linear-gradient(135deg,#03050A 0%,#080C20 50%,#150006 100%)}
+#app-login.hide{opacity:0;pointer-events:none}
+.login-card{background:var(--bg2);border:1px solid var(--edge2);border-radius:24px;padding:36px 28px;width:100%;max-width:380px;box-shadow:0 8px 40px rgba(0,0,0,.12),0 0 0 1px rgba(212,0,25,.06);animation:loginIn .5s cubic-bezier(.34,1.4,.64,1);text-align:center}
+body.dark .login-card{background:linear-gradient(135deg,#06080F,#080C18);box-shadow:0 8px 60px rgba(0,0,0,.6)}
+@keyframes loginIn{from{opacity:0;transform:scale(.85) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.login-logo{width:72px;height:72px;border-radius:18px;background:#fff;border:2px solid rgba(212,0,25,.15);box-shadow:0 4px 20px rgba(0,0,0,.1);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:4px}
+.login-title{font-family:var(--display);font-size:22px;font-weight:800;background:linear-gradient(90deg,var(--red2),var(--blue2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px}
+.login-sub{font-size:12px;color:var(--txt3);margin-bottom:24px}
+.login-inp-wrap{position:relative;margin-bottom:14px}
+.login-inp-wrap .inp{padding-left:42px;font-size:14px}
+.login-inp-wrap .inp-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:14px;pointer-events:none}
+.login-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--red),var(--blue2));border:none;border-radius:var(--r2);color:#fff;font-family:var(--display);font-weight:800;font-size:15px;cursor:pointer;transition:.2s;box-shadow:0 4px 20px rgba(10,79,212,.25);letter-spacing:.3px}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(10,79,212,.35)}
+.login-btn:active{transform:translateY(0)}
+.login-err{font-size:11px;color:var(--rose);margin-bottom:12px;min-height:16px;font-weight:600}
+.login-hint{font-size:10px;color:var(--txt4);margin-top:14px}
+.login-hint span{font-family:var(--mono);color:var(--blue2)}
+
+/* ── CONFETTI ── */
+#confetti-canvas{position:fixed;inset:0;z-index:9998;pointer-events:none;display:none}
+
+/* ── CELEBRATION OVERLAY ── */
+#celebrate-overlay{position:fixed;inset:0;z-index:9997;pointer-events:none;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);background:rgba(0,0,0,.15)}
+#celebrate-overlay.active{display:flex;pointer-events:auto}
+.celebrate-box{background:var(--bg2);border:1.5px solid rgba(212,0,25,.25);border-radius:24px;padding:32px 28px;text-align:center;max-width:320px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.15),0 0 0 1px rgba(10,79,212,.06);animation:celebIn .4s cubic-bezier(.34,1.56,.64,1)}
+body.dark .celebrate-box{background:linear-gradient(135deg,#06080F,#080C18);border-color:rgba(232,0,31,.35);box-shadow:0 20px 80px rgba(0,0,0,.6)}
+@keyframes celebIn{from{opacity:0;transform:scale(.7) translateY(40px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.celebrate-emoji{font-size:56px;margin-bottom:12px;display:block;animation:bounce .8s ease infinite alternate}
+@keyframes bounce{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-12px) rotate(3deg)}}
+.celebrate-title{font-family:var(--display);font-size:22px;font-weight:800;margin-bottom:8px;background:linear-gradient(90deg,var(--red2),var(--blue2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.celebrate-sub{font-size:13px;color:var(--txt2);line-height:1.6;margin-bottom:18px}
+.celebrate-btn{padding:10px 28px;background:linear-gradient(135deg,var(--red),var(--blue2));border:none;border-radius:var(--r2);color:#fff;font-family:var(--display);font-weight:700;font-size:13px;cursor:pointer;transition:.2s;box-shadow:0 4px 16px rgba(10,79,212,.2)}
+.celebrate-btn:hover{transform:translateY(-2px)}
+
+/* ── NOTIFICATION PANEL ── */
+#notif-panel{position:fixed;top:70px;right:8px;z-index:500;width:min(360px,96vw);background:var(--bg2);border:1px solid var(--edge2);border-radius:var(--r2);box-shadow:var(--shadow2);display:none;overflow:hidden;animation:mIn .25s cubic-bezier(.34,1.2,.64,1)}
+body.dark #notif-panel{background:linear-gradient(135deg,var(--void2),var(--void3))}
+#notif-panel.open{display:block}
+.notif-hd{padding:12px 16px;background:linear-gradient(90deg,rgba(212,0,25,.06),rgba(10,79,212,.05));border-bottom:1px solid var(--edge);display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:13px;font-weight:700;color:var(--txt)}
+.notif-item{padding:11px 15px;border-bottom:1px solid var(--edge);display:flex;gap:10px;align-items:flex-start;transition:background .15s;cursor:pointer}
+.notif-item:hover{background:var(--bg3)}
+.notif-item.unread{background:rgba(212,0,25,.03)}
+body.dark .notif-item:hover{background:rgba(255,255,255,.04)}
+.notif-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.notif-body{flex:1}.notif-title{font-size:12px;font-weight:700;color:var(--txt);margin-bottom:2px}.notif-meta{font-size:10px;color:var(--txt3)}
+.notif-empty{padding:24px;text-align:center;font-size:12px;color:var(--txt3);font-style:italic}
+.wa-notif-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.3);border-radius:7px;font-size:10px;font-weight:700;color:#16a34a;cursor:pointer;transition:.2s;text-decoration:none;margin-top:4px}
+body.dark .wa-notif-btn{color:#50f090}
+
+/* ── PINNED NOTICE BAR ── */
+.pinned-notice-bar{padding:10px 14px;background:linear-gradient(90deg,rgba(212,0,25,.06),rgba(10,79,212,.05));border:1px solid rgba(10,79,212,.15);border-radius:var(--r);margin-bottom:12px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--txt2);animation:staggerIn .4s ease both}
+body.dark .pinned-notice-bar{background:linear-gradient(90deg,rgba(232,0,31,.07),rgba(58,128,255,.05));border-color:rgba(232,0,31,.18)}
+.pinned-notice-bar .pn-title{font-weight:700;color:var(--txt)}
+
+/* ── LEAVE NAME REQUIRED ── */
+.lv-name-required{padding:10px 13px;background:var(--blue-dim);border:1px solid rgba(10,79,212,.2);border-radius:var(--r);font-size:11px;color:var(--blue2);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+/* ── THEME TOGGLE BTN ── */
+#theme-toggle{width:36px;height:36px;background:var(--bg3);border:1.5px solid var(--edge2);border-radius:10px;cursor:pointer;color:var(--txt2);font-size:15px;display:flex;align-items:center;justify-content:center;transition:.2s;flex-shrink:0}
+#theme-toggle:hover{border-color:var(--blue2);color:var(--blue2)}
+body.dark #theme-toggle{background:var(--glass2)}
+
+/* ── TIME INPUT BIG ── */
+.time-inp-big{font-family:var(--mono)!important;font-size:22px!important;font-weight:700!important;text-align:center!important;letter-spacing:2px!important;color:var(--blue2)!important;background:var(--blue-dim)!important;border-color:rgba(10,79,212,.25)!important}
+.time-inp-big:focus{border-color:var(--blue2)!important;box-shadow:0 0 0 3px var(--blue-dim)!important}
+body.dark .time-inp-big{color:var(--blue2)!important;background:rgba(58,128,255,.08)!important}
+
+/* ── SDOT LIVE ── */
+.sdot.live{background:var(--green);animation:livePulse 2s infinite}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+
+/* ── OT TAG ── */
+.ot-tag{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:5px;background:var(--blue-dim);color:var(--blue2);border:1px solid rgba(10,79,212,.25);font-size:9px;font-weight:800;font-family:var(--mono)}
+body.dark .ot-tag{background:rgba(58,128,255,.12);color:var(--blue2);border-color:rgba(58,128,255,.25)}
+
+/* ── EMPLOYEE PROFILE PHOTO ── */
+.emp-photo{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--edge2);flex-shrink:0}
+.emp-photo-lg{width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--edge2);flex-shrink:0}
+.photo-upload-wrap{position:relative;display:inline-block;cursor:pointer}
+.photo-upload-wrap input{display:none}
+.photo-upload-overlay{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:.2s;font-size:14px;color:#fff;cursor:pointer}
+.photo-upload-wrap:hover .photo-upload-overlay{opacity:1}
+
+/* ── EMPLOYEE PROFILE MODAL ── */
+.prof-hero{background:linear-gradient(135deg,rgba(212,0,25,.08),rgba(10,79,212,.08));border-radius:var(--r2);padding:20px;display:flex;gap:16px;align-items:center;margin-bottom:16px;border:1px solid var(--edge)}
+body.dark .prof-hero{background:linear-gradient(135deg,rgba(232,0,31,.1),rgba(58,128,255,.08))}
+.prof-name{font-family:var(--display);font-size:20px;font-weight:800;color:var(--txt);letter-spacing:-.3px}
+.prof-role{font-size:12px;color:var(--txt3);margin-top:2px}
+.prof-dept{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;background:var(--blue-dim);color:var(--blue2);border:1px solid rgba(10,79,212,.2);font-size:10px;font-weight:700;margin-top:6px}
+.prof-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.prof-stat{background:var(--bg3);border:1px solid var(--edge);border-radius:var(--r);padding:11px 10px;text-align:center}
+body.dark .prof-stat{background:var(--glass)}
+.prof-stat-val{font-family:var(--mono);font-size:20px;font-weight:700;line-height:1;margin-bottom:2px}
+.prof-stat-lbl{font-size:8px;text-transform:uppercase;letter-spacing:.6px;color:var(--txt3);font-weight:700}
+.prof-info-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--edge);font-size:12px}
+.prof-info-row:last-child{border-bottom:none}
+.prof-info-lbl{color:var(--txt3);font-weight:600}
+.prof-info-val{color:var(--txt);font-family:var(--mono);font-weight:700}
+
+/* ── LEAVE REASON MODAL ── */
+.reason-modal-body{background:var(--bg3);border:1px solid var(--edge);border-radius:var(--r);padding:16px;font-size:13px;color:var(--txt2);line-height:1.8;white-space:pre-wrap;max-height:260px;overflow-y:auto}
+.reason-clickable{cursor:pointer;text-decoration:underline dotted;color:var(--blue2)}
+.reason-clickable:hover{color:var(--blue)}
+
+/* ── TOP EMPLOYEE BADGE ── */
+.top-emp-card{background:linear-gradient(135deg,rgba(255,179,64,.12),rgba(255,215,0,.06));border:1.5px solid rgba(255,179,64,.35);border-radius:var(--r3);padding:18px;margin-bottom:14px;position:relative;overflow:hidden}
+.top-emp-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--amber),#ffd700,var(--amber))}
+body.dark .top-emp-card{background:linear-gradient(135deg,rgba(255,179,64,.1),rgba(255,215,0,.04))}
+.top-emp-crown{font-size:28px;margin-bottom:6px;display:block}
+.top-emp-title{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--amber);margin-bottom:4px}
+.top-emp-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.top-emp-row{display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,179,64,.06);border:1px solid rgba(255,179,64,.15);border-radius:var(--r);font-size:12px}
+.top-emp-rank{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+</style>
+</head>
+<body>
+<!-- ══ APP LOGIN SCREEN ══ -->
+<div id="app-login">
+  <div class="login-card">
+    <div class="login-logo">
+  <img src="images/logo.png" alt="" height="20px">
+    </div>
+    <div class="login-title">Cambridge Cloud Solutions</div>
+    <div class="login-sub">Attendance Portal — Staff Login</div>
+    <div class="login-inp-wrap">
+      <i class="fa-solid fa-lock" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:14px;pointer-events:none;z-index:2"></i>
+      <input type="password" class="inp" id="app-pw-inp" placeholder="Enter portal password…" style="padding-left:42px;font-size:14px;text-align:center;letter-spacing:3px" onkeydown="if(event.key==='Enter')checkAppPw()"/>
+    </div>
+    <div class="login-err" id="app-pw-err"></div>
+    <button class="login-btn" onclick="checkAppPw()"><i class="fa-solid fa-right-to-bracket"></i> &nbsp;Sign In</button>
+    <div class="login-hint">Default password: <span>ccs2024</span></div>
+  </div>
+</div>
+
+<div id="amb"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+
+<!-- CONFETTI CANVAS -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- CELEBRATION OVERLAY -->
+<div id="celebrate-overlay">
+  <div class="celebrate-box">
+    <span class="celebrate-emoji" id="cel-emoji">🎉</span>
+    <div class="celebrate-title" id="cel-title">Welcome!</div>
+    <div class="celebrate-sub" id="cel-sub">You're in.</div>
+    <button class="celebrate-btn" onclick="closeCelebrate()">Continue →</button>
+  </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div id="notif-panel">
+  <div class="notif-hd">
+    <i class="fa-solid fa-bell" style="color:var(--red2)"></i>
+    Notifications
+    <span class="ms-a" style="font-size:10px;color:var(--txt3)" id="notif-count">0 new</span>
+    <button onclick="clearNotifs()" style="background:transparent;border:none;font-size:10px;color:var(--txt3);cursor:pointer;margin-left:8px">Clear all</button>
+    <button onclick="closeNotifPanel()" style="background:rgba(255,255,255,.07);border:1px solid var(--edge);color:var(--txt3);border-radius:6px;width:22px;height:22px;cursor:pointer;font-size:11px;margin-left:4px">✕</button>
+  </div>
+  <div id="notif-list"><div class="notif-empty">No notifications yet</div></div>
+</div>
+
+<!-- LEAVE LOCK MODAL -->
+<div class="overlay" id="lv-lock">
+  <div class="mbox" style="max-width:360px;text-align:center">
+    <div style="width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,rgba(100,0,50,.9),rgba(0,10,60,.8));border:1px solid rgba(179,102,255,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 0 24px rgba(179,102,255,.2)">
+      <i class="fa-solid fa-umbrella-beach" style="font-size:22px;color:var(--violet)"></i>
+    </div>
+    <div style="font-family:var(--display);font-size:20px;font-weight:800;margin-bottom:6px">Leave Request</div>
+    <div style="font-size:11px;color:var(--txt3);margin-bottom:18px">Enter your name & reason to submit a leave request</div>
+    <input type="text" class="inp" id="lv-lock-name" placeholder="Your full name…" style="margin-bottom:8px"/>
+    <input type="password" class="inp" id="lv-lock-pw" placeholder="Leave password (if set)…" style="margin-bottom:4px" onkeydown="if(event.key==='Enter')checkLvLock()"/>
+    <div id="lv-lock-err" style="font-size:11px;color:#ff7095;margin-bottom:12px;min-height:16px"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-c fgrow" onclick="closeM('lv-lock')">Cancel</button>
+      <button class="btn fgrow" style="background:linear-gradient(135deg,var(--violet-dim),rgba(100,0,200,.3));border:1px solid rgba(179,102,255,.3);color:var(--violet)" onclick="checkLvLock()"><i class="fa-solid fa-paper-plane"></i> Submit</button>
+    </div>
+    <div style="margin-top:10px;font-size:10px;color:var(--txt4)">Default leave password: <span style="font-family:var(--mono);color:var(--violet)">leave123</span></div>
+  </div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div id="inst-bar">
+  <i class="fa-solid fa-mobile-screen" style="font-size:16px"></i>
+  <span>Add <strong>CCS Portal</strong> to your home screen as an app!</span>
+  <button class="inst-btn" id="inst-do"><i class="fa-solid fa-download"></i> Install Now</button>
+  <button class="inst-btn" onclick="openInstallGuide()" style="background:var(--blue-dim);color:var(--blue2);border:1px solid rgba(10,79,212,.35)"><i class="fa-solid fa-circle-question"></i> How?</button>
+  <button id="inst-x">✕</button>
+</div>
+
+<!-- ══ INSTALL GUIDE MODAL ══ -->
+<div class="overlay" id="ig-m">
+  <div class="mbox" style="max-width:460px;padding:0;overflow:hidden">
+    <div style="background:linear-gradient(135deg,rgba(0,40,80,.95),rgba(0,60,50,.9));padding:22px 20px 18px;border-bottom:1px solid rgba(10,79,212,.2);position:relative">
+      <button onclick="closeM('ig-m')" style="position:absolute;top:14px;right:14px;background:rgba(255,255,255,.08);border:1px solid var(--edge2);color:var(--txt3);border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center">✕</button>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:48px;height:48px;background:linear-gradient(135deg,#0A4FD4,#0A4FD4);border-radius:14px;border:1.5px solid rgba(10,79,212,.4);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:15px;font-weight:900;color:var(--blue2);box-shadow:0 0 20px rgba(10,79,212,.25)">CCS</div>
+        <div>
+          <div style="font-family:var(--display);font-size:18px;font-weight:800;color:var(--txt);letter-spacing:-.3px">Add to Home Screen</div>
+          <div style="font-size:11px;color:var(--txt3);margin-top:2px">Install CCS Portal as a phone app — free, no app store needed</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;border-bottom:1px solid var(--edge);background:rgba(0,0,0,.3)">
+      <button id="ig-tab-android" onclick="igTab('android')" style="flex:1;padding:12px;font-family:var(--font);font-weight:700;font-size:12px;border:none;cursor:pointer;border-bottom:2px solid var(--cyan);color:var(--blue2);background:var(--blue-dim);transition:.2s;letter-spacing:.3px"><i class="fa-brands fa-android"></i> Android</button>
+      <button id="ig-tab-ios" onclick="igTab('ios')" style="flex:1;padding:12px;font-family:var(--font);font-weight:700;font-size:12px;border:none;cursor:pointer;border-bottom:2px solid transparent;color:var(--txt3);background:transparent;transition:.2s;letter-spacing:.3px"><i class="fa-brands fa-apple"></i> iPhone / iPad</button>
+    </div>
+    <div id="ig-android" style="padding:20px">
+      <div id="ig-android-install-btn" style="margin-bottom:16px;display:none">
+        <button onclick="doInstall()" style="width:100%;padding:14px;background:linear-gradient(135deg,rgba(0,70,35,.9),rgba(0,120,70,.7));border:1px solid rgba(57,255,20,.35);border-radius:12px;color:var(--green2);font-family:var(--display);font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 20px rgba(57,255,20,.15)">
+          <i class="fa-solid fa-download" style="font-size:18px"></i> Install CCS Portal App
+        </button>
+        <div style="text-align:center;font-size:10px;color:var(--txt3);margin-top:8px"><i class="fa-solid fa-bolt" style="color:var(--blue2)"></i> One-tap install — Chrome detected this page!</div>
+      </div>
+      <div id="ig-android-manual">
+        <div style="font-size:11px;color:var(--txt3);margin-bottom:14px;padding:9px 12px;background:var(--blue-dim);border-radius:8px;border:1px solid var(--blue-dim)"><i class="fa-solid fa-circle-info" style="color:var(--blue2)"></i> Open this page in <strong style="color:var(--blue2)">Google Chrome</strong> on your Android phone for best experience.</div>
+        <div class="ig-step"><div class="ig-num">1</div><div class="ig-txt"><strong>Open in Chrome</strong><br><span>Make sure you're using Chrome browser on Android</span></div></div>
+        <div class="ig-step"><div class="ig-num">2</div><div class="ig-txt"><strong>Tap the 3-dot menu ⋮</strong><br><span>Top-right corner of Chrome browser</span></div></div>
+        <div class="ig-step"><div class="ig-num">3</div><div class="ig-txt"><strong>Tap "Add to Home screen"</strong><br><span>Or "Install app" if Chrome shows it</span></div></div>
+        <div class="ig-step"><div class="ig-num">4</div><div class="ig-txt"><strong>Tap "Add" / "Install"</strong><br><span>CCS Portal icon will appear on your home screen</span></div></div>
+        <div class="ig-step" style="border-color:rgba(57,255,20,.25);background:rgba(57,255,20,.04)"><div class="ig-num" style="background:rgba(57,255,20,.15);color:var(--green2);border-color:rgba(57,255,20,.3)"><i class="fa-solid fa-check"></i></div><div class="ig-txt" style="color:var(--green2)"><strong>Done! Open from home screen</strong><br><span style="color:var(--txt2)">App opens fullscreen, no browser bar — just like a real app!</span></div></div>
+      </div>
+    </div>
+    <div id="ig-ios" style="padding:20px;display:none">
+      <div style="font-size:11px;color:var(--txt3);margin-bottom:14px;padding:9px 12px;background:var(--blue-dim);border-radius:8px;border:1px solid var(--blue-dim)"><i class="fa-brands fa-apple" style="color:var(--blue2)"></i> Open this page in <strong style="color:var(--blue2)">Safari</strong> on your iPhone/iPad. Chrome on iOS does not support install.</div>
+      <div class="ig-step"><div class="ig-num">1</div><div class="ig-txt"><strong>Open in Safari</strong><br><span>Copy the link and open it in Safari (not Chrome)</span></div></div>
+      <div class="ig-step"><div class="ig-num">2</div><div class="ig-txt"><strong>Tap the Share button <i class="fa-solid fa-arrow-up-from-bracket" style="color:var(--blue2)"></i></strong><br><span>Bottom center of Safari — the box with an arrow pointing up</span></div></div>
+      <div class="ig-step"><div class="ig-num">3</div><div class="ig-txt"><strong>Scroll down → tap "Add to Home Screen"</strong><br><span>It has a plus icon next to it</span></div></div>
+      <div class="ig-step"><div class="ig-num">4</div><div class="ig-txt"><strong>Tap "Add" (top right)</strong><br><span>You can rename it "CCS Portal" or keep default</span></div></div>
+      <div class="ig-step" style="border-color:rgba(57,255,20,.25);background:rgba(57,255,20,.04)"><div class="ig-num" style="background:rgba(57,255,20,.15);color:var(--green2);border-color:rgba(57,255,20,.3)"><i class="fa-solid fa-check"></i></div><div class="ig-txt" style="color:var(--green2)"><strong>Done! Tap the icon on your home screen</strong><br><span style="color:var(--txt2)">Opens fullscreen like a native app — no Safari bar!</span></div></div>
+    </div>
+    <div style="border-top:1px solid var(--edge);padding:16px 20px;background:rgba(0,0,0,.2)">
+      <div style="font-size:10px;font-weight:800;color:var(--txt3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px"><i class="fa-solid fa-share-nodes"></i> Share this app with your team</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div id="ig-url" style="flex:1;font-family:var(--mono);font-size:10px;color:var(--blue2);background:var(--blue-dim);border:1px solid rgba(10,79,212,.2);border-radius:8px;padding:8px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</div>
+        <button onclick="copyLink()" style="background:var(--blue-dim);border:1px solid rgba(10,79,212,.3);color:var(--blue2);border-radius:8px;padding:8px 12px;cursor:pointer;font-family:var(--font);font-weight:700;font-size:11px;white-space:nowrap"><i class="fa-solid fa-copy"></i> Copy</button>
+        <button onclick="shareWALink()" style="background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.25);color:#50f090;border-radius:8px;padding:8px 12px;cursor:pointer;font-family:var(--font);font-weight:700;font-size:11px;white-space:nowrap"><i class="fa-brands fa-whatsapp"></i></button>
+      </div>
+      <div style="font-size:9px;color:var(--txt4);margin-top:7px"><i class="fa-solid fa-triangle-exclamation" style="color:var(--amber)"></i> For the app to work from home screen, this file must be hosted online (e.g. GitHub Pages, Netlify, or any web server). A local file won't install as an app.</div>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="brand">
+    <div class="logo-box">
+      <img src="images/logo.png" alt="" height="15px">
+    </div>
+    <div>
+      <div class="brand-name">Cambridge Cloud</div>
+      <div class="brand-sub">Solutions — Attendance Portal</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <!-- Theme Toggle -->
+    <button id="theme-toggle" onclick="toggleTheme()" title="Switch theme">
+      <i class="fa-solid fa-moon" id="theme-icon"></i>
+    </button>
+    <!-- Notification bell -->
+    <button id="notif-bell" onclick="openNotifPanel()" style="position:relative;width:36px;height:36px;background:var(--bg3);border:1.5px solid var(--edge2);border-radius:10px;cursor:pointer;color:var(--txt2);font-size:15px;display:flex;align-items:center;justify-content:center;transition:.2s">
+      <i class="fa-solid fa-bell"></i>
+      <span id="notif-dot" style="display:none;position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--red2);animation:livePulse 2s infinite"></span>
+    </button>
+    <div class="hdr-time-wrap">
+      <div class="hdr-t" id="h-time">--:--:--</div>
+      <div class="hdr-d" id="h-date">—</div>
+    </div>
+  </div>
+</header>
+
+<div id="toast-c"></div>
+
+<main class="main">
+
+<!-- ══ DASHBOARD ══ -->
+<section class="page active" id="pg-dash">
+  <div class="pg-hd">
+    <h1 id="greet-h1">Dashboard</h1>
+    <p id="dash-sub">Loading…</p>
+  </div>
+  <div class="sg" id="sg-dash">
+    <div class="sc"><div class="sc-ico" style="color:var(--green)"><i class="fa-solid fa-circle-check"></i></div><div class="sc-val" style="color:var(--green2)" id="s0">0</div><div class="sc-lbl">Present Today</div></div>
+    <div class="sc"><div class="sc-ico" style="color:var(--amber)"><i class="fa-solid fa-clock-rotate-left"></i></div><div class="sc-val" style="color:var(--amber)" id="s1">0</div><div class="sc-lbl">Late Today</div></div>
+    <div class="sc"><div class="sc-ico" style="color:var(--rose)"><i class="fa-solid fa-circle-minus"></i></div><div class="sc-val" style="color:#ff7095" id="s2">0</div><div class="sc-lbl">Absent</div></div>
+    <div class="sc"><div class="sc-ico" style="color:var(--violet)"><i class="fa-solid fa-umbrella-beach"></i></div><div class="sc-val" style="color:var(--violet)" id="s3">0</div><div class="sc-lbl">On Leave</div></div>
+  </div>
+  <!-- Today summary bar -->
+  <div id="today-summary-bar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
+
+  <div class="clock-hero">
+    <div class="hero-time" id="dt">00:00:00</div>
+    <div class="hero-date" id="dd">—</div>
+    <div class="hero-btns">
+      <button class="btn-ci" onclick="openCK('in')"><i class="fa-solid fa-fingerprint"></i> CLOCK IN</button>
+      <button class="btn-co" onclick="openCK('out')"><i class="fa-solid fa-sign-out-alt"></i> CLOCK OUT</button>
+    </div>
+    <div class="status-pill" id="d-pill"><div class="sdot" id="d-sdot"></div><span id="d-stxt">No active clock-ins</span></div>
+  </div>
+
+  <!-- Session window info bar -->
+  <div id="session-bar" style="display:none;align-items:center;gap:8px;padding:9px 13px;background:rgba(179,102,255,.06);border:1px solid rgba(179,102,255,.15);border-radius:var(--r);margin-bottom:12px;font-size:11px;flex-wrap:wrap"></div>
+
+  <div class="panel">
+    <div class="panel-hd">
+      <div class="pico" style="background:var(--blue-dim);color:var(--blue2)"><i class="fa-solid fa-table-list"></i></div>
+      Active Session
+      <span class="ms-a" id="today-ct" style="font-size:10px;color:var(--txt3)"></span>
+    </div>
+    <!-- Dept filter chips -->
+    <div id="dash-dept-chips" class="fbar" style="padding:10px 14px 0;margin-bottom:0"></div>
+    <div class="ow">
+      <table class="tbl">
+        <thead><tr><th>Employee</th><th>Role</th><th>In</th><th>Out</th><th>Reg Hrs</th><th>OT</th><th>Status</th></tr></thead>
+        <tbody id="d-log"><tr><td colspan="7" style="text-align:center;color:#6a88a8;padding:28px;font-style:italic">No clock-ins yet</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CLOCK ══ -->
+<section class="page" id="pg-clock">
+  <div class="pg-hd"><h1>Clock</h1><p>Employees can clock in/out here — auto-detects ON TIME or LATE</p></div>
+  <!-- Pinned notice shown here -->
+  <div id="ck-pinned-notice" style="display:none" class="pinned-notice-bar">
+    <i class="fa-solid fa-thumbtack" style="color:var(--red2);flex-shrink:0"></i>
+    <div><div class="pn-title" id="ck-pn-title">—</div><div style="font-size:10px;color:var(--txt3)" id="ck-pn-msg">—</div></div>
+  </div>
+  <div id="late-bar" class="late-warn" style="display:none">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div><strong>Late Detected</strong> — shift started at <span id="lw-t">—</span>. Mark will be auto-set to <strong>LATE</strong>.</div>
+  </div>
+  <div class="clock-hero">
+    <div class="hero-time" id="ct">00:00:00</div>
+    <div class="hero-date" id="cd">—</div>
+    <div class="hero-btns">
+      <button class="btn-ci" onclick="openCK('in')"><i class="fa-solid fa-fingerprint"></i> CLOCK IN</button>
+      <button class="btn-co" onclick="openCK('out')"><i class="fa-solid fa-sign-out-alt"></i> CLOCK OUT</button>
+    </div>
+    <div class="status-pill" id="c-pill"><div class="sdot" id="c-sdot"></div><span id="c-stxt">No active clock-ins</span></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd">
+      <div class="pico" style="background:var(--blue-dim);color:var(--blue2)"><i class="fa-solid fa-calendar-week"></i></div>
+      This Week
+    </div>
+    <div class="ow">
+      <table class="tbl">
+        <thead><tr><th>Date</th><th>Employee</th><th>In</th><th>Out</th><th>Reg Hrs</th><th>OT</th><th>Status</th><th>Edit</th></tr></thead>
+        <tbody id="wk-log"><tr><td colspan="8" style="text-align:center;color:var(--txt3);padding:24px;font-style:italic">No records this week</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LEAVE ══ -->
+<section class="page" id="pg-leave">
+  <div class="pg-hd"><h1>Leave</h1><p>Submit leave request — requires your name & password</p></div>
+  <!-- Pinned notice bar appears here -->
+  <div id="lv-pinned-notice" style="display:none" class="pinned-notice-bar">
+    <i class="fa-solid fa-thumbtack" style="color:var(--red2);flex-shrink:0"></i>
+    <div><div class="pn-title" id="lv-pn-title">—</div><div style="font-size:10px;color:var(--txt3)" id="lv-pn-msg">—</div></div>
+  </div>
+  <div class="panel mb">
+    <div class="panel-hd"><div class="pico" style="background:var(--violet-dim);color:var(--violet)"><i class="fa-solid fa-paper-plane"></i></div>Apply for Leave</div>
+    <div style="padding:15px">
+      <div class="lv-name-required"><i class="fa-solid fa-info-circle"></i> You must enter your name & the leave password to submit a request</div>
+      <div class="row">
+        <div class="c12"><label class="lbl">Employee</label><select class="inp" id="lv-emp"><option value="">— Select —</option></select></div>
+        <div class="c6"><label class="lbl">From</label><input type="date" class="inp" id="lv-from"/></div>
+        <div class="c6"><label class="lbl">To</label><input type="date" class="inp" id="lv-to"/></div>
+        <div class="c12"><label class="lbl">Type</label>
+          <select class="inp" id="lv-type"><option value="sick">Sick</option><option value="casual">Casual</option><option value="emergency">Emergency</option><option value="personal">Personal</option><option value="other">Other</option></select>
+        </div>
+        <div class="c12"><label class="lbl">Reason</label><textarea class="inp" id="lv-reason" placeholder="Explain briefly…"></textarea></div>
+        <div class="c12"><button class="btn btn-a w100" onclick="openLvLock()"><i class="fa-solid fa-paper-plane"></i> Submit Request</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><div class="pico" style="background:var(--violet-dim);color:var(--violet)"><i class="fa-solid fa-list"></i></div>Leave History<span class="ms-a badge bPEN" id="lv-pct">0 pending</span></div>
+    <div class="ow">
+      <table class="tbl">
+        <thead><tr><th>Employee</th><th>Dates</th><th>Days</th><th>Type</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="lv-hist"><tr><td colspan="7" style="text-align:center;color:var(--txt3);padding:24px;font-style:italic">No records</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SUNDAY ══ -->
+<section class="page" id="pg-sunday">
+  <div class="pg-hd"><h1>Sunday Shifts</h1><p>Assign weekend duty</p></div>
+  <div class="panel mb">
+    <div class="panel-hd"><div class="pico" style="background:var(--blue-dim);color:var(--blue2)"><i class="fa-solid fa-calendar-plus"></i></div>Assign</div>
+    <div style="padding:15px">
+      <div class="row">
+        <div class="c12"><label class="lbl">Sunday Date</label><input type="date" class="inp" id="sun-d"/></div>
+        <div class="c12"><label class="lbl">Employee 1 (required)</label><select class="inp" id="sun-e1"><option value="">— Select —</option></select></div>
+        <div class="c12"><label class="lbl">Employee 2 (optional)</label><select class="inp" id="sun-e2"><option value="">— None —</option></select></div>
+        <div class="c12"><label class="lbl">Notes</label><input type="text" class="inp" id="sun-n" placeholder="e.g. Client deployment…"/></div>
+        <div class="c12"><button class="btn btn-p w100" onclick="saveSun()"><i class="fa-solid fa-calendar-check"></i> Assign</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><div class="pico" style="background:var(--blue-dim);color:var(--blue2)"><i class="fa-solid fa-list"></i></div>Schedule</div>
+    <div class="ow"><table class="tbl"><thead><tr><th>Date</th><th>Employees</th><th>Notes</th><th></th></tr></thead><tbody id="sun-list"><tr><td colspan="4" style="text-align:center;color:var(--txt3);padding:24px;font-style:italic">No shifts</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<!-- ══ NOTICE ══ -->
+<section class="page" id="pg-notice">
+  <div class="pg-hd"><h1>Notices</h1><p>Post announcements to all staff</p></div>
+  <div class="panel mb">
+    <div class="panel-hd"><div class="pico" style="background:var(--amber-dim);color:var(--amber)"><i class="fa-solid fa-bullhorn"></i></div>Post Announcement</div>
+    <div style="padding:15px">
+      <div class="row">
+        <div class="c12"><label class="lbl">Title</label><input type="text" class="inp" id="nt-ti" placeholder="e.g. Office closed Friday…"/></div>
+        <div class="c12"><label class="lbl">Message</label><textarea class="inp" id="nt-msg" placeholder="Full announcement text…"></textarea></div>
+        <div class="c6"><label class="lbl">Category</label>
+          <select class="inp" id="nt-cat"><option value="general">General</option><option value="urgent">Urgent</option><option value="policy">Policy</option><option value="holiday">Holiday</option><option value="event">Event</option></select>
+        </div>
+        <div class="c6"><label class="lbl">Pin to Top?</label>
+          <select class="inp" id="nt-pin"><option value="no">No</option><option value="yes">Yes — Pin</option></select>
+        </div>
+        <div class="c12" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-a fgrow" onclick="postNotice()"><i class="fa-solid fa-bullhorn"></i> Post</button>
+          <button class="wa-btn" id="wa-qbtn" style="display:none" onclick="waQuick()"><i class="fa-brands fa-whatsapp"></i> Share</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="n-feed"></div>
+</section>
+
+<!-- ══ REPORTS ══ -->
+<section class="page" id="pg-rep">
+  <div class="pg-hd"><h1>Reports</h1><p>Overall team report or individual employee breakdown</p></div>
+
+  <!-- Report Mode Tabs -->
+  <div style="display:flex;gap:0;border:1px solid var(--edge2);border-radius:var(--r2);overflow:hidden;margin-bottom:14px">
+    <button id="rmode-overall" onclick="setRMode('overall',this)" style="flex:1;padding:11px;font-family:var(--font);font-weight:700;font-size:12px;border:none;cursor:pointer;background:var(--blue-dim);color:var(--blue2);border-right:1px solid var(--edge2);transition:.2s;letter-spacing:.3px"><i class="fa-solid fa-users"></i> Overall Team</button>
+    <button id="rmode-individual" onclick="setRMode('individual',this)" style="flex:1;padding:11px;font-family:var(--font);font-weight:700;font-size:12px;border:none;cursor:pointer;background:transparent;color:var(--txt3);transition:.2s;letter-spacing:.3px"><i class="fa-solid fa-user"></i> Individual</button>
+  </div>
+
+  <div class="row mb">
+    <div class="csm6"><label class="lbl">Month</label>
+      <select class="inp" id="r-mo"><option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option></select>
+    </div>
+    <div class="csm6"><label class="lbl">Year</label><select class="inp" id="r-yr"></select></div>
+    <!-- Individual employee selector -->
+    <div class="c12" id="r-emp-wrap" style="display:none">
+      <label class="lbl">Select Employee</label>
+      <select class="inp" id="r-emp"><option value="">— Select Employee —</option></select>
+    </div>
+    <div class="c12" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-p fgrow" onclick="genReport()"><i class="fa-solid fa-chart-bar"></i> Generate</button>
+      <button class="btn btn-g fgrow" onclick="exportXL()"><i class="fa-solid fa-file-excel"></i> Excel</button>
+      <button class="btn btn-lime fgrow" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> CSV</button>
+    </div>
+  </div>
+  <div class="sg" id="r-sg" style="display:none"></div>
+
+  <!-- Top Employee of Month -->
+  <div id="r-top-emp" style="display:none"></div>
+
+  <!-- Individual Summary Card (shown only in individual mode) -->
+  <div id="r-indv-card" style="display:none;margin-bottom:14px"></div>
+
+  <div class="fbar" id="r-fbar" style="display:none">
+    <span style="font-size:8px;color:var(--txt3);font-weight:800;text-transform:uppercase;letter-spacing:.8px;align-self:center">Filter:</span>
+    <button class="fchip on" onclick="setRF('all',this)">All</button>
+    <button class="fchip" onclick="setRF('late1',this)">1 Late</button>
+    <button class="fchip" onclick="setRF('late2',this)">2 Lates</button>
+    <button class="fchip" onclick="setRF('late3',this)">3+ Lates</button>
+    <button class="fchip" onclick="setRF('perfect',this)">Perfect</button>
+    <button class="fchip" onclick="setRF('ot',this)">Has OT</button>
+  </div>
+  <div class="panel" id="r-panel" style="display:none">
+    <div class="panel-hd"><div class="pico" style="background:var(--blue-dim);color:var(--blue2)"><i class="fa-solid fa-table"></i></div>Report: <span id="r-lbl" style="color:var(--blue2)">—</span></div>
+    <div class="ow">
+      <table class="tbl" id="r-tbl-overall">
+        <thead><tr><th>Employee</th><th>Dept</th><th>Present</th><th>1× Late</th><th>2× Late</th><th>3×+ Late</th><th>Absent</th><th>Leave</th><th>OFFs</th><th>Reg Hrs</th><th>OT Hrs</th><th>%</th></tr></thead>
+        <tbody id="r-body"></tbody>
+      </table>
+      <!-- Individual daily breakdown table -->
+      <table class="tbl" id="r-tbl-indv" style="display:none">
+        <thead><tr><th>Date</th><th>Day</th><th>In</th><th>Out</th><th>Reg Hrs</th><th>OT</th><th>Status</th><th>Late Reason</th></tr></thead>
+        <tbody id="r-body-indv"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ADMIN LOCK SCREEN ══ -->
+<div class="overlay" id="adm-lock">
+  <div class="mbox" style="max-width:380px;text-align:center">
+    <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,rgba(15,0,30,.9),rgba(0,10,50,.9));border:1px solid rgba(232,0,31,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 0 30px rgba(232,0,31,.15),0 0 60px rgba(16,83,232,.1)">
+      <i class="fa-solid fa-lock" style="font-size:24px;background:linear-gradient(135deg,var(--red2),var(--blue2));-webkit-background-clip:text;-webkit-text-fill-color:transparent"></i>
+    </div>
+    <div style="font-family:var(--display);font-size:22px;font-weight:800;margin-bottom:4px;background:linear-gradient(90deg,var(--red2),var(--blue2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">CCS Admin Access</div>
+    <div style="font-size:11px;color:var(--txt3);margin-bottom:18px">Cambridge Cloud Solutions — Staff Portal</div>
+    <input type="text" class="inp" id="adm-name-inp" placeholder="Your name (e.g. Ali Hassan)…" style="text-align:center;margin-bottom:8px" onkeydown="if(event.key==='Enter')document.getElementById('adm-pw-inp').focus()"/>
+    <input type="password" class="inp" id="adm-pw-inp" placeholder="Admin password…" style="text-align:center;font-size:18px;letter-spacing:4px;margin-bottom:4px" onkeydown="if(event.key==='Enter')checkAdmPw()"/>
+    <div id="adm-pw-err" style="font-size:11px;color:#ff7095;margin-bottom:12px;min-height:16px"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-c fgrow" onclick="closeM('adm-lock');nav('dash',document.querySelector('.bni'))">Cancel</button>
+      <button class="btn fgrow" style="background:linear-gradient(135deg,var(--red),var(--blue));color:white;box-shadow:0 4px 20px rgba(16,83,232,.3)" onclick="checkAdmPw()"><i class="fa-solid fa-unlock"></i> Unlock Admin</button>
+    </div>
+    <div style="margin-top:12px;font-size:10px;color:var(--txt4)">Default password: <span style="font-family:var(--mono);color:var(--blue2)">admin123</span></div>
+  </div>
+</div>
+
+<!-- ══ ADMIN ══ -->
+<section class="page" id="pg-admin">
+  <div class="pg-hd"><h1>Admin</h1><p>Employees, manual entry & all records</p></div>
+
+  <!-- Password Settings -->
+  <div class="panel mb" style="border-color:rgba(232,0,31,.2);background:linear-gradient(135deg,rgba(30,0,5,.4),rgba(0,5,30,.3))">
+    <div class="panel-hd" style="border-color:rgba(232,0,31,.1)">
+      <div class="pico" style="background:var(--red-dim);color:var(--red2)"><i class="fa-solid fa-shield-halved"></i></div>
+      Security & Passwords
+      <span class="ms-a" style="font-size:9px;color:var(--txt3)">Admin + Leave protection</span>
+    </div>
+    <div style="padding:15px">
+      <div style="font-size:10px;font-weight:800;color:var(--txt3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px"><i class="fa-solid fa-lock" style="color:var(--red2)"></i> Admin Password</div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="csm6"><label class="lbl">New Admin Password</label><input type="password" class="inp" id="pw-new" placeholder="Enter new password…"/></div>
+        <div class="csm6"><label class="lbl">Confirm</label><input type="password" class="inp" id="pw-confirm" placeholder="Confirm password…"/></div>
+        <div class="c12" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-r fgrow" onclick="changeAdmPw()"><i class="fa-solid fa-key"></i> Change Admin Password</button>
+          <button class="btn btn-c" onclick="toggleAdmLock()" id="adm-lock-toggle"><i class="fa-solid fa-lock"></i> <span id="adm-lock-lbl">Lock Enabled</span></button>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--edge);padding-top:12px;margin-top:4px">
+        <div style="font-size:10px;font-weight:800;color:var(--txt3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px"><i class="fa-solid fa-umbrella-beach" style="color:var(--violet)"></i> Leave Password</div>
+        <div class="row" style="margin-bottom:12px">
+          <div class="csm6"><label class="lbl">New Leave Password</label><input type="password" class="inp" id="lv-pw-new" placeholder="Leave password…"/></div>
+          <div class="csm6"><label class="lbl">Confirm</label><input type="password" class="inp" id="lv-pw-confirm" placeholder="Confirm…"/></div>
+          <div class="c12"><button class="btn fgrow" style="background:var(--violet-dim);border:1px solid rgba(179,102,255,.3);color:var(--violet)" onclick="changeLvPw()"><i class="fa-solid fa-key"></i> Change Leave Password</button></div>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--edge);padding-top:12px;margin-top:4px">
+        <div style="font-size:10px;font-weight:800;color:var(--txt3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px"><i class="fa-solid fa-door-open" style="color:var(--green2)"></i> App Login Password</div>
+        <div class="row" style="margin-bottom:4px">
+          <div class="csm6"><label class="lbl">New App Password</label><input type="password" class="inp" id="app-pw-new" placeholder="Portal login password…"/></div>
+          <div class="csm6"><label class="lbl">Confirm</label><input type="password" class="inp" id="app-pw-confirm" placeholder="Confirm…"/></div>
+          <div class="c12"><button class="btn btn-a fgrow" onclick="changeAppPw()"><i class="fa-solid fa-key"></i> Change App Password</button></div>
+        </div>
+        <div style="font-size:10px;color:var(--txt3);margin-bottom:8px"><i class="fa-solid fa-circle-info" style="color:var(--blue2)"></i> Current: <span style="font-family:var(--mono);color:var(--blue2)" id="app-pw-hint">ccs2024</span></div>
+      </div>
+      <div style="border-top:1px solid var(--edge);padding-top:12px;margin-top:4px">
+        <div style="font-size:10px;font-weight:800;color:var(--txt3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px"><i class="fa-brands fa-whatsapp" style="color:#25d366"></i> WhatsApp Alert Numbers</div>
+        <div class="row">
+          <div class="c12"><label class="lbl">Number 1 (with country code)</label><input type="text" class="inp" id="wa-num1" placeholder="+923451273461" value="+923451273461"/></div>
+          <div class="c12"><label class="lbl">Number 2 (optional)</label><input type="text" class="inp" id="wa-num2" placeholder="+923336427324" value="+923336427324"/></div>
+          <div class="c12"><button class="btn fgrow" style="background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.25);color:#50f090" onclick="saveWANums()"><i class="fa-brands fa-whatsapp"></i> Save WhatsApp Numbers</button></div>
+        </div>
+        <div style="font-size:10px;color:var(--txt3);margin-top:8px;line-height:1.5"><i class="fa-solid fa-circle-info" style="color:var(--blue2)"></i> When admin logs in, a WhatsApp message is auto-sent to these numbers. Tap the WA button that appears after login.</div>
+      </div>
+      <div class="c12"><div id="pw-msg" style="font-size:11px;min-height:16px;margin-top:8px"></div></div>
+    </div>
+  </div>
+
+  <!-- Install App Card -->
+  <div class="panel mb" style="border-color:rgba(10,79,212,.25);background:var(--bg3)">
+    <div class="panel-hd" style="border-color:var(--blue-dim)">
+      <div class="pico" style="background:var(--blue-dim);color:var(--blue2)"><i class="fa-solid fa-mobile-screen-button"></i></div>
+      Install as Phone App
+      <span class="ms-a" style="font-size:9px;color:var(--txt3);font-weight:500">Works on Android & iPhone</span>
+    </div>
+    <div style="padding:15px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+        <div style="flex:1;min-width:180px">
+          <div style="font-size:13px;color:var(--txt);font-weight:600;margin-bottom:4px">Add CCS Portal to your home screen</div>
+          <div style="font-size:11px;color:var(--txt3);line-height:1.6">Works like a native app — opens fullscreen, no browser bar. Share the link with your entire team so everyone can install it.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px;min-width:150px">
+          <button id="adm-install-btn" onclick="doInstall()" style="display:none;padding:10px 16px;background:linear-gradient(135deg,rgba(0,70,35,.9),rgba(0,120,70,.7));border:1px solid rgba(57,255,20,.35);border-radius:10px;color:var(--green2);font-family:var(--display);font-weight:800;font-size:13px;cursor:pointer;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(57,255,20,.12)"><i class="fa-solid fa-download"></i> Install App</button>
+          <button onclick="openInstallGuide()" style="padding:10px 16px;background:var(--blue-dim);border:1px solid rgba(10,79,212,.25);border-radius:10px;color:var(--blue2);font-family:var(--display);font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px"><i class="fa-solid fa-book-open"></i> Install Guide</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--blue-dim);border:1px solid var(--blue-dim);border-radius:8px;font-size:10px;color:var(--txt2)"><i class="fa-brands fa-android" style="color:#3ddc84"></i> Android — Chrome browser</div>
+        <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--blue-dim);border:1px solid var(--blue-dim);border-radius:8px;font-size:10px;color:var(--txt2)"><i class="fa-brands fa-apple" style="color:#aaa"></i> iPhone/iPad — Safari</div>
+        <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--blue-dim);border:1px solid var(--blue-dim);border-radius:8px;font-size:10px;color:var(--txt2)"><i class="fa-solid fa-wifi" style="color:var(--blue2)"></i> Works offline after install</div>
+      </div>
+    </div>
+  </div>
+  <div class="panel mb">
+    <div class="panel-hd"><div class="pico" style="background:rgba(96,165,250,.1);color:var(--sky)"><i class="fa-solid fa-user-plus"></i></div>Add Employee</div>
+    <div style="padding:15px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+        <div class="photo-upload-wrap" onclick="document.getElementById('e-photo').click()">
+          <div id="e-photo-preview" style="width:64px;height:64px;border-radius:50%;background:var(--blue-dim);border:2px dashed rgba(10,79,212,.3);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--blue2);flex-shrink:0">
+            <i class="fa-solid fa-camera"></i>
+          </div>
+          <div class="photo-upload-overlay"><i class="fa-solid fa-camera"></i></div>
+          <input type="file" id="e-photo" accept="image/*" style="display:none" onchange="previewNewEmpPhoto(this)"/>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:var(--txt);margin-bottom:3px">Employee Photo <span style="color:var(--txt3);font-weight:400">(optional)</span></div>
+          <div style="font-size:10px;color:var(--txt3)">Tap the circle to upload a profile photo. You can also add it later from the profile view.</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="csm6"><label class="lbl">Full Name</label><input type="text" class="inp" id="e-n" placeholder="Ali Hassan"/></div>
+        <div class="csm6"><label class="lbl">Designation</label><input type="text" class="inp" id="e-r" placeholder="Software Engineer"/></div>
+        <div class="csm6"><label class="lbl">Department</label><input type="text" class="inp" id="e-d" placeholder="Development"/></div>
+        <div class="csm6"><label class="lbl">Grace (mins)</label><input type="number" class="inp" id="e-g" value="20" min="0" max="120"/></div>
+        <div class="csm6"><label class="lbl">Shift Start</label><input type="time" class="inp" id="e-s" value="09:00"/></div>
+        <div class="csm6"><label class="lbl">Shift End</label><input type="time" class="inp" id="e-e" value="18:00"/></div>
+        <div class="c12"><button class="btn btn-sky" onclick="addEmp()"><i class="fa-solid fa-plus"></i> Add Employee</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Directory -->
+  <div class="panel mb">
+    <div class="panel-hd"><div class="pico" style="background:rgba(96,165,250,.1);color:var(--sky)"><i class="fa-solid fa-users"></i></div>Directory<span class="ms-a badge bC" id="emp-ct">0</span></div>
+    <div class="ow"><table class="tbl"><thead><tr><th></th><th>Name</th><th>Role</th><th>Dept</th><th>Shift</th><th>Lates</th><th>OFFs</th><th></th></tr></thead><tbody id="emp-b"></tbody></table></div>
+  </div>
+
+  <!-- Manual entry -->
+  <div class="panel mb">
+    <div class="panel-hd"><div class="pico" style="background:var(--green-dim);color:var(--green2)"><i class="fa-solid fa-pen-to-square"></i></div>Manual Entry<span style="margin-left:8px;font-size:10px;color:var(--txt3);font-weight:400">correct or add records</span></div>
+    <div style="padding:15px">
+      <div class="row">
+        <div class="csm6"><label class="lbl">Employee</label><select class="inp" id="m-emp"><option value="">— Select —</option></select></div>
+        <div class="csm6"><label class="lbl">Date</label><input type="date" class="inp" id="m-d"/></div>
+        <div class="csm6"><label class="lbl">Clock In</label><input type="time" class="inp" id="m-in"/></div>
+        <div class="csm6"><label class="lbl">Clock Out (optional)</label><input type="time" class="inp" id="m-out"/></div>
+        <div class="c12"><button class="btn btn-g" onclick="manSave()"><i class="fa-solid fa-floppy-disk"></i> Save Record</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending leaves -->
+  <div class="panel mb">
+    <div class="panel-hd"><div class="pico" style="background:var(--violet-dim);color:var(--violet)"><i class="fa-solid fa-clipboard-list"></i></div>Leave Requests<span class="ms-a badge bPEN" id="pl-ct">0 pending</span></div>
+    <div class="ow"><table class="tbl"><thead><tr><th>Employee</th><th>Dates</th><th>Days</th><th>Type</th><th>Reason</th><th>Action</th></tr></thead><tbody id="pl-b"></tbody></table></div>
+  </div>
+
+  <!-- All attendance -->
+  <div class="panel">
+    <div class="panel-hd">
+      <div class="pico" style="background:var(--green-dim);color:var(--green2)"><i class="fa-solid fa-table-list"></i></div>
+      All Attendance
+      <div class="ms-a flex aic gap8">
+        <input type="date" class="inp" id="att-fd" style="padding:5px 9px!important;font-size:10px!important;width:130px" oninput="renderAtt()"/>
+      </div>
+    </div>
+    <div class="ow"><table class="tbl"><thead><tr><th>Date</th><th>Employee</th><th>In</th><th>Out</th><th>Reg Hrs</th><th>OT</th><th>Status</th><th>Late Reason</th><th></th></tr></thead><tbody id="att-b"></tbody></table></div>
+  </div>
+</section>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="bni on" onclick="nav('dash',this)"><i class="fa-solid fa-house"></i>Home</button>
+  <button class="bni" onclick="nav('clock',this)"><i class="fa-solid fa-fingerprint"></i>Clock</button>
+  <button class="bni" onclick="nav('leave',this)"><i class="fa-solid fa-umbrella-beach"></i>Leave</button>
+  <button class="bni" onclick="nav('sunday',this)"><i class="fa-solid fa-calendar-week"></i>Sunday</button>
+  <button class="bni" onclick="nav('notice',this)"><i class="fa-solid fa-bullhorn"></i>Notice<span class="bdot" id="n-dot"></span></button>
+  <button class="bni" onclick="nav('rep',this)"><i class="fa-solid fa-chart-pie"></i>Reports</button>
+  <button class="bni" onclick="nav('admin',this)"><i class="fa-solid fa-sliders"></i>Admin</button>
+</nav>
+
+<!-- ══ CLOCK MODAL ══ -->
+<div class="overlay" id="ck-m">
+  <div class="mbox" style="max-width:420px">
+    <div class="m-hd" id="ck-mhd"><i class="fa-solid fa-fingerprint" style="color:var(--green2)"></i> Clock In</div>
+    <div class="modal-clock">
+      <div class="modal-time" id="ck-mt">--:--:--</div>
+      <div class="modal-date-str" id="ck-md">—</div>
+    </div>
+
+    <div class="row">
+      <div class="c12"><label class="lbl">Employee Name</label>
+        <select class="inp" id="ck-emp" onchange="onEmpSel()"><option value="">— Select Employee —</option></select>
+      </div>
+
+      <!-- Shift info card — shown after employee selected -->
+      <div class="c12" id="ck-sinfo" style="display:none">
+        <div style="background:var(--blue-dim);border:1px solid rgba(10,79,212,.2);border-radius:var(--r);padding:11px 13px;font-size:11px">
+          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:7px">
+            <span style="color:var(--txt2)"><i class="fa-regular fa-clock" style="color:var(--blue2)"></i> Shift: <strong id="ck-shf" style="color:var(--txt)">—</strong></span>
+            <span style="color:var(--txt2)"><i class="fa-solid fa-hourglass-half" style="color:var(--amber)"></i> Grace: <strong id="ck-grc" style="color:var(--txt)">—</strong></span>
+          </div>
+          <!-- Status indicator — big, clear -->
+          <div id="ck-status-row" style="display:none">
+            <div id="ck-status-badge" style="display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:8px;font-size:13px;font-weight:800;font-family:var(--display);letter-spacing:.3px;transition:all .3s"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Time input -->
+      <div class="c12">
+        <label class="lbl" id="ck-tl">Clock In Time — type manually if needed</label>
+        <input type="time" class="inp time-inp-big" id="ck-ti" oninput="onTimeEdit()"/>
+        <div style="font-size:9px;color:var(--txt3);margin-top:4px;display:flex;align-items:center;gap:5px">
+          <i class="fa-solid fa-circle-info" style="color:var(--blue2);opacity:.7"></i>
+          Pre-filled with current time. Edit freely — system auto-detects late or on time.
+        </div>
+      </div>
+
+      <!-- Clock Out: show previously clocked-in time + out time input -->
+      <div class="c12" id="ck-in-recap" style="display:none">
+        <div style="background:rgba(57,255,20,.05);border:1px solid rgba(57,255,20,.15);border-radius:var(--r);padding:10px 13px;font-size:11px;display:flex;align-items:center;gap:8px">
+          <i class="fa-solid fa-arrow-right-to-bracket" style="color:var(--green2)"></i>
+          <span style="color:var(--txt2)">Clocked in at: <strong id="ck-in-time" style="color:var(--green2);font-family:var(--mono);font-size:14px">—</strong></span>
+        </div>
+      </div>
+
+      <!-- Early leave warning -->
+      <div class="c12" id="ck-early-warn" style="display:none">
+        <div style="background:rgba(255,179,64,.07);border:1px solid rgba(255,179,64,.25);border-radius:var(--r);padding:9px 13px;font-size:11px;display:flex;gap:8px;align-items:center">
+          <i class="fa-solid fa-person-walking-arrow-right" style="color:var(--amber)"></i>
+          <div><strong style="color:var(--amber)">Early Leave</strong> — <span id="ck-early-msg" style="color:var(--txt2)">leaving before shift end</span></div>
+        </div>
+      </div>
+
+      <!-- Hours preview on clock out -->
+      <div class="c12" id="ck-hrs-preview" style="display:none">
+        <div style="background:var(--blue-dim);border:1px solid var(--blue-dim);border-radius:var(--r);padding:9px 13px;font-size:11px;display:flex;gap:16px;flex-wrap:wrap">
+          <span style="color:var(--txt2)">⏱ Hours: <strong id="ck-hrs-val" style="color:var(--blue2);font-family:var(--mono)">—</strong></span>
+          <span style="color:var(--txt2)">⚡ Overtime: <strong id="ck-ot-val" style="color:var(--green2);font-family:var(--mono)">—</strong></span>
+        </div>
+      </div>
+
+      <!-- Late reason -->
+      <div class="c12" id="ck-lg" style="display:none">
+        <label class="lbl" style="color:var(--amber)"><i class="fa-solid fa-triangle-exclamation"></i> Late Reason <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:9px;color:var(--txt3)">(optional but helpful)</span></label>
+        <textarea class="inp" id="ck-lr" placeholder="Why are you late today?" style="min-height:54px"></textarea>
+      </div>
+      <!-- Out reason -->
+      <div class="c12" id="ck-og" style="display:none">
+        <label class="lbl" style="color:var(--txt2)">Reason for leaving <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:9px">(optional)</span></label>
+        <textarea class="inp" id="ck-or" placeholder="Optional…" style="min-height:54px"></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn btn-c fgrow" onclick="closeM('ck-m')">Cancel</button>
+      <button class="btn btn-g fgrow" id="ck-cb" onclick="confirmCK()"><i class="fa-solid fa-check"></i> Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EDIT MODAL ══ -->
+<div class="overlay" id="ed-m">
+  <div class="mbox">
+    <div class="m-hd"><i class="fa-solid fa-pen" style="color:var(--green2)"></i> Edit Record</div>
+    <input type="hidden" id="ed-id"/>
+    <div id="ed-info" style="background:var(--blue-dim);border:1px solid var(--blue-dim);border-radius:var(--r);padding:9px 12px;font-size:12px;margin-bottom:14px;color:var(--txt2)">—</div>
+    <div class="row">
+      <div class="c6"><label class="lbl">Clock In</label><input type="time" class="inp" id="ed-in"/></div>
+      <div class="c6"><label class="lbl">Clock Out</label><input type="time" class="inp" id="ed-out"/></div>
+      <div class="c12"><label class="lbl">Status</label>
+        <select class="inp" id="ed-st"><option value="present">Present</option><option value="late">Late</option><option value="absent">Absent</option></select>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn btn-c fgrow" onclick="closeM('ed-m')">Cancel</button>
+      <button class="btn btn-g fgrow" onclick="saveEdit()"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NOTICE VIEW MODAL ══ -->
+<div class="overlay" id="nv-m">
+  <div class="mbox">
+    <div class="m-hd" id="nv-hd">—</div>
+    <div id="nv-body" style="color:var(--txt2);font-size:13px;line-height:1.8;white-space:pre-wrap"></div>
+    <div id="nv-meta" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:9px;color:var(--txt3)"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn btn-c fgrow" onclick="closeM('nv-m')">Close</button>
+      <button class="wa-btn" id="nv-wa"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EMPLOYEE PROFILE MODAL ══ -->
+<div class="overlay" id="prof-m">
+  <div class="mbox" style="max-width:460px">
+    <div class="m-hd"><i class="fa-solid fa-id-card" style="color:var(--blue2)"></i> Employee Profile</div>
+    <!-- Hero -->
+    <div class="prof-hero">
+      <div class="photo-upload-wrap" onclick="triggerProfilePhotoEdit()">
+        <img id="prof-photo-img" src="" alt="" class="emp-photo-lg" onerror="this.style.display='none';document.getElementById('prof-photo-av').style.display='flex'" style="display:none"/>
+        <div id="prof-photo-av" style="width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:22px;font-weight:800;color:#fff;flex-shrink:0"></div>
+        <div class="photo-upload-overlay"><i class="fa-solid fa-camera"></i></div>
+        <input type="file" id="prof-photo-input" accept="image/*" onchange="saveProfilePhoto(this)"/>
+      </div>
+      <div style="flex:1">
+        <div class="prof-name" id="prof-name">—</div>
+        <div class="prof-role" id="prof-role">—</div>
+        <div class="prof-dept" id="prof-dept">—</div>
+      </div>
+    </div>
+    <!-- Stats -->
+    <div class="prof-stat-grid">
+      <div class="prof-stat"><div class="prof-stat-val" id="prof-present" style="color:var(--green2)">0</div><div class="prof-stat-lbl">Present</div></div>
+      <div class="prof-stat"><div class="prof-stat-val" id="prof-lates" style="color:var(--amber)">0</div><div class="prof-stat-lbl">Lates</div></div>
+      <div class="prof-stat"><div class="prof-stat-val" id="prof-leaves" style="color:var(--violet)">0</div><div class="prof-stat-lbl">Leaves</div></div>
+    </div>
+    <!-- Info rows -->
+    <div style="background:var(--bg3);border:1px solid var(--edge);border-radius:var(--r2);padding:12px 14px;margin-bottom:14px">
+      <div class="prof-info-row"><span class="prof-info-lbl"><i class="fa-solid fa-clock" style="color:var(--blue2)"></i> Shift</span><span class="prof-info-val" id="prof-shift">—</span></div>
+      <div class="prof-info-row"><span class="prof-info-lbl"><i class="fa-solid fa-hourglass-half" style="color:var(--amber)"></i> Grace Period</span><span class="prof-info-val" id="prof-grace">—</span></div>
+      <div class="prof-info-row"><span class="prof-info-lbl"><i class="fa-solid fa-triangle-exclamation" style="color:var(--rose)"></i> Late Count</span><span class="prof-info-val" id="prof-latecount">—</span></div>
+      <div class="prof-info-row"><span class="prof-info-lbl"><i class="fa-solid fa-calendar-xmark" style="color:var(--rose)"></i> OFF Deductions</span><span class="prof-info-val" id="prof-offs">—</span></div>
+      <div class="prof-info-row"><span class="prof-info-lbl"><i class="fa-solid fa-bolt" style="color:var(--blue2)"></i> Total OT Hours</span><span class="prof-info-val" id="prof-ot">—</span></div>
+      <div class="prof-info-row"><span class="prof-info-lbl"><i class="fa-solid fa-chart-line" style="color:var(--green2)"></i> Attendance Rate</span><span class="prof-info-val" id="prof-rate">—</span></div>
+    </div>
+    <!-- Recent attendance -->
+    <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--txt3);margin-bottom:8px">Recent Attendance</div>
+    <div id="prof-recent" style="max-height:160px;overflow-y:auto;border:1px solid var(--edge);border-radius:var(--r);overflow:hidden"></div>
+    <button class="btn btn-c w100" style="margin-top:14px" onclick="closeM('prof-m')">Close</button>
+  </div>
+</div>
+
+<!-- ══ LEAVE REASON MODAL ══ -->
+<div class="overlay" id="lreason-m">
+  <div class="mbox" style="max-width:400px">
+    <div class="m-hd"><i class="fa-solid fa-align-left" style="color:var(--violet)"></i> Leave Reason</div>
+    <div style="margin-bottom:10px">
+      <span class="badge bV" id="lreason-type">—</span>
+      <span style="font-size:11px;color:var(--txt3);margin-left:8px" id="lreason-emp">—</span>
+    </div>
+    <div class="reason-modal-body" id="lreason-text">—</div>
+    <button class="btn btn-c w100" style="margin-top:14px" onclick="closeM('lreason-m')">Close</button>
+  </div>
+</div>
+
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  DATA — Supabase backend
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let D = {emps:[], att:[], leaves:[], sundays:[], notices:[]};
+
+// Settings — still localStorage (passwords, theme, WA nums etc — device-local)
+let CFG = JSON.parse(localStorage.getItem('ccs_cfg') || '{"admPw":"admin123","admLock":true,"lvPw":"leave123","appPw":"ccs2024","waNum1":"+923451273461","waNum2":"+923336427324"}');
+const saveCFG = () => localStorage.setItem('ccs_cfg', JSON.stringify(CFG));
+
+// ── Supabase load all data ──
+async function loadAllData(){
+  try{
+    const [empsR, attR, leavesR, sunR, notR] = await Promise.all([
+      _sb.from('employees').select('*').order('id'),
+      _sb.from('attendance').select('*').order('date', {ascending:false}),
+      _sb.from('leaves').select('*').order('id', {ascending:false}),
+      _sb.from('sundays').select('*').order('date', {ascending:false}),
+      _sb.from('notices').select('*').order('created_at', {ascending:false}),
+    ]);
+    D.emps   = (empsR.data||[]).map(r=>({id:r.id,name:r.name,role:r.role,dept:r.dept||'',start:r.start_time||'09:00',end:r.end_time||'18:00',grace:r.grace||20,lateCount:r.late_count||0}));
+    D.att    = (attR.data||[]).map(r=>({id:r.id,empId:r.emp_id,empName:r.emp_name,empRole:r.emp_role||'',date:r.date,inTime:r.in_time,outTime:r.out_time,hours:r.hours||0,ot:r.ot||0,status:r.status||'present',lateReason:r.late_reason||'',outReason:r.out_reason||''}));
+    D.leaves = (leavesR.data||[]).map(r=>({id:r.id+'',empId:r.emp_id,empName:r.emp_name,from:r.from_date,to:r.to_date,days:r.days||1,type:r.type||'casual',reason:r.reason||'',status:r.status||'pending',applied:r.applied||'',submittedBy:r.submitted_by||''}));
+    D.sundays= (sunR.data||[]).map(r=>({id:r.id+'',date:r.date,e1:r.emp1_name,e2:r.emp2_name||null,notes:r.notes||''}));
+    D.notices= (notR.data||[]).map(r=>({id:r.id+'',title:r.title,msg:r.message,cat:r.category||'general',pin:!!r.pinned,ts:r.created_at?new Date(r.created_at).toLocaleString('en-PK'):new Date().toLocaleString('en-PK'),read:!!r.is_read}));
+  }catch(e){console.error('Supabase loadAllData error',e);toast('⚠️ DB load error: '+e.message,'e');}
+}
+
+// Legacy save() stub — now each operation calls its own Supabase function
+// (kept so any missed references don't break)
+const save = () => {};
+
+// ── SUPABASE CRUD helpers ──
+
+async function sbSaveEmp(emp){
+  const row={id:emp.id,name:emp.name,role:emp.role,dept:emp.dept||'',start_time:emp.start,end_time:emp.end,grace:emp.grace,late_count:emp.lateCount||0};
+  const{error}=await _sb.from('employees').upsert(row,{onConflict:'id'});
+  if(error)toast('DB error (emp): '+error.message,'e');
+}
+
+async function sbDelEmp(id){
+  await _sb.from('attendance').delete().eq('emp_id',id);
+  await _sb.from('leaves').delete().eq('emp_id',id);
+  const{error}=await _sb.from('employees').delete().eq('id',id);
+  if(error)toast('DB error (del emp): '+error.message,'e');
+}
+
+async function sbSaveAtt(rec){
+  const row={id:rec.id,emp_id:rec.empId,emp_name:rec.empName,emp_role:rec.empRole||'',date:rec.date,in_time:rec.inTime,out_time:rec.outTime||null,hours:rec.hours||0,ot:rec.ot||0,status:rec.status||'present',late_reason:rec.lateReason||'',out_reason:rec.outReason||''};
+  const{error}=await _sb.from('attendance').upsert(row,{onConflict:'id'});
+  if(error)toast('DB error (att): '+error.message,'e');
+}
+
+async function sbDelAtt(id){
+  const{error}=await _sb.from('attendance').delete().eq('id',id);
+  if(error)toast('DB error (del att): '+error.message,'e');
+}
+
+async function sbSaveLeave(lv){
+  const row={id:isNaN(lv.id)?undefined:parseInt(lv.id)||undefined,emp_id:lv.empId,emp_name:lv.empName,from_date:lv.from,to_date:lv.to,days:lv.days,type:lv.type,reason:lv.reason,status:lv.status||'pending',applied:lv.applied||todayKey(),submitted_by:lv.submittedBy||''};
+  if(!row.id)delete row.id;
+  const{data,error}=await _sb.from('leaves').upsert(row,{onConflict:'id'}).select();
+  if(error){toast('DB error (leave): '+error.message,'e');return null;}
+  return data&&data[0]?data[0].id+'':null;
+}
+
+async function sbDelLeave(id){
+  const{error}=await _sb.from('leaves').delete().eq('id',id);
+  if(error)toast('DB error (del leave): '+error.message,'e');
+}
+
+async function sbUpdateLeaveStatus(id,status){
+  const{error}=await _sb.from('leaves').update({status}).eq('id',parseInt(id));
+  if(error)toast('DB error (leave status): '+error.message,'e');
+}
+
+async function sbSaveSunday(s){
+  const row={date:s.date,emp1_name:s.e1,emp2_name:s.e2||null,notes:s.notes||''};
+  if(s.id&&!isNaN(s.id))row.id=parseInt(s.id);
+  const{data,error}=await _sb.from('sundays').upsert(row,{onConflict:'id'}).select();
+  if(error){toast('DB error (sunday): '+error.message,'e');return null;}
+  return data&&data[0]?data[0].id+'':null;
+}
+
+async function sbDelSunday(id){
+  const{error}=await _sb.from('sundays').delete().eq('id',parseInt(id));
+  if(error)toast('DB error (del sunday): '+error.message,'e');
+}
+
+async function sbSaveNotice(n){
+  const row={title:n.title,message:n.msg,category:n.cat||'general',pinned:!!n.pin,is_read:!!n.read};
+  if(n.id&&!isNaN(n.id))row.id=parseInt(n.id);
+  const{data,error}=await _sb.from('notices').upsert(row,{onConflict:'id'}).select();
+  if(error){toast('DB error (notice): '+error.message,'e');return null;}
+  return data&&data[0]?data[0].id+'':null;
+}
+
+async function sbDelNotice(id){
+  const{error}=await _sb.from('notices').delete().eq('id',parseInt(id));
+  if(error)toast('DB error (del notice): '+error.message,'e');
+}
+
+async function sbMarkNoticeRead(id){
+  await _sb.from('notices').update({is_read:true}).eq('id',parseInt(id));
+}
+const pad = n => String(n).padStart(2,'0');
+const todayKey = () => new Date().toISOString().split('T')[0];
+
+// ACTIVE DAY KEY: Before 9:40 AM → still "yesterday's" work session
+// At/after 9:40 AM → today's new session
+function activeDayKey(){
+  const n=new Date();
+  const h=n.getHours(),m=n.getMinutes();
+  const totalMin=h*60+m;
+  // Reset time = 9:40 AM (580 minutes)
+  if(totalMin < 580){
+    // Before 9:40 AM — still on previous day's session
+    const prev=new Date(n);prev.setDate(prev.getDate()-1);
+    return prev.toISOString().split('T')[0];
+  }
+  return n.toISOString().split('T')[0];
+}
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS_W = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const AV_C = ['#003d99','#005533','#7a3200','#5a0099','#00607a','#7a1030','#004422'];
+
+function av(name,i){
+  const c=AV_C[(i||0)%AV_C.length];
+  const ini=name.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  return `<div class="av" style="background:${c}">${ini}</div>`;
+}
+
+// Standard hours = shift duration (end - start)
+function getStdH(emp){
+  if(!emp)return 8;
+  const[sh,sm]=emp.start.split(':').map(Number);
+  const[eh,em]=emp.end.split(':').map(Number);
+  return Math.max(1,parseFloat((((eh*60+em)-(sh*60+sm))/60).toFixed(2)));
+}
+
+function calcHrs(inT,outT){
+  if(!inT||!outT)return 0;
+  const[ih,im]=inT.split(':').map(Number);
+  const[oh,om]=outT.split(':').map(Number);
+  return Math.max(0,parseFloat((((oh*60+om)-(ih*60+im))/60).toFixed(2)));
+}
+
+function calcOT(hours,emp){
+  return Math.max(0,parseFloat((hours-getStdH(emp)).toFixed(2)));
+}
+
+function isLate(empId,timeStr){
+  if(!timeStr)return false;
+  const emp=D.emps.find(e=>e.id===empId);
+  if(!emp)return false;
+  const[sh,sm]=emp.start.split(':').map(Number);
+  const grace=parseInt(emp.grace)||20;
+  const deadline=sh*60+sm+grace;
+  const[ih,im]=timeStr.split(':').map(Number);
+  return(ih*60+im)>deadline;
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  LIVE CLOCK
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function tick(){
+  const n=new Date();
+  const t=`${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+  const ds=`${DAYS_W[n.getDay()]}, ${n.getDate()} ${MONTHS[n.getMonth()]} ${n.getFullYear()}`;
+  document.getElementById('h-time').textContent=t;
+  document.getElementById('h-date').textContent=ds;
+  ['dt','ct'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=t});
+  ['dd','cd'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=ds});
+  const mt=document.getElementById('ck-mt');if(mt)mt.textContent=t;
+  const md=document.getElementById('ck-md');if(md)md.textContent=ds;
+
+  // Greeting
+  const h=n.getHours();
+  const g=document.getElementById('greet-h1');
+  if(g)g.innerHTML=`Dashboard <span style="font-weight:300;font-size:.75em;opacity:.7">${h<12?'☀️ Morning':h<17?'🌤 Afternoon':'🌙 Evening'}</span>`;
+
+  // Auto-update time input if user hasn't manually typed
+  const ti=document.getElementById('ck-ti');
+  if(ti&&!ti._touched){
+    ti.value=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  }
+
+  // Live late check when modal open
+  const ckm=document.getElementById('ck-m');
+  if(ckm&&ckm.classList.contains('open')){
+    const eid=parseInt(document.getElementById('ck-emp').value);
+    const tv=document.getElementById('ck-ti').value;
+    const ti=document.getElementById('ck-ti');
+    if(!ti._touched){
+      ti.value=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
+    }
+    if(eid&&tv){
+      if(_ckAction==='in') checkLate(eid,tv);
+      else updateOutPreview(eid,tv);
+    }
+  }
+}
+setInterval(tick,1000); tick();
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  NAVIGATION
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function nav(pg,btn){
+  if(pg==='admin'&&CFG.admLock&&!_admUnlocked){
+    _pendingNav={pg,btn};
+    document.getElementById('adm-pw-inp').value='';
+    document.getElementById('adm-pw-err').textContent='';
+    openM('adm-lock');
+    return;
+  }
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bni').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pg-'+pg).classList.add('active');
+  if(btn)btn.classList.add('on');
+  const r={dash:rdDash,clock:rdClock,leave:rdLeave,sunday:rdSun,notice:rdNotice,rep:rdRepInit,admin:rdAdmin};
+  if(r[pg])r[pg]();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  ADMIN PASSWORD
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let _admUnlocked = false;
+let _pendingNav = null;
+let _notifs = JSON.parse(localStorage.getItem('ccs_notifs')||'[]');
+const saveNotifs = ()=>localStorage.setItem('ccs_notifs',JSON.stringify(_notifs));
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  CONFETTI ENGINE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function launchConfetti(duration=3500){
+  const canvas=document.getElementById('confetti-canvas');
+  canvas.style.display='block';
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const ctx=canvas.getContext('2d');
+  const pieces=[];
+  const colors=['#E8001F','#1053E8','#FF2040','#3A78FF','#FFB340','#39FF14','#b366ff','#ffffff'];
+  for(let i=0;i<140;i++){
+    pieces.push({
+      x:Math.random()*canvas.width,y:-10-Math.random()*200,
+      w:6+Math.random()*8,h:8+Math.random()*12,
+      color:colors[Math.floor(Math.random()*colors.length)],
+      rot:Math.random()*360,rotV:(Math.random()-0.5)*8,
+      vx:(Math.random()-0.5)*4,vy:2+Math.random()*4,
+      alpha:1,shape:Math.random()>.5?'rect':'circle'
+    });
+  }
+  const end=Date.now()+duration;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      ctx.save();ctx.globalAlpha=p.alpha;ctx.fillStyle=p.color;
+      ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
+      if(p.shape==='circle'){ctx.beginPath();ctx.arc(0,0,p.w/2,0,Math.PI*2);ctx.fill();}
+      else ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+      p.x+=p.vx;p.y+=p.vy;p.rot+=p.rotV;p.vy+=0.06;
+      if(Date.now()>end-600)p.alpha=Math.max(0,p.alpha-0.015);
+    });
+    if(Date.now()<end)requestAnimationFrame(draw);
+    else{ctx.clearRect(0,0,canvas.width,canvas.height);canvas.style.display='none';}
+  }
+  draw();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  CELEBRATION OVERLAY
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function showCelebration(emoji,title,sub){
+  document.getElementById('cel-emoji').textContent=emoji;
+  document.getElementById('cel-title').textContent=title;
+  document.getElementById('cel-sub').textContent=sub;
+  const ov=document.getElementById('celebrate-overlay');
+  ov.classList.add('active');
+  launchConfetti(4000);
+  beep('in');
+  setTimeout(closeCelebrate,5500);
+}
+function closeCelebrate(){
+  document.getElementById('celebrate-overlay').classList.remove('active');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  THEME TOGGLE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function toggleTheme(){
+  const isDark = document.body.classList.toggle('dark');
+  const icon = document.getElementById('theme-icon');
+  if(isDark){
+    icon.className='fa-solid fa-sun';
+    localStorage.setItem('ccs_theme','dark');
+  } else {
+    icon.className='fa-solid fa-moon';
+    localStorage.setItem('ccs_theme','light');
+  }
+}
+(function applyTheme(){
+  const saved = localStorage.getItem('ccs_theme');
+  if(saved==='dark'){
+    document.body.classList.add('dark');
+    const icon = document.getElementById('theme-icon');
+    if(icon) icon.className='fa-solid fa-sun';
+  }
+})();
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  APP LOGIN (whole-app password)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let _appUnlocked = !!sessionStorage.getItem('ccs_app_session');
+(function checkAppSession(){
+  if(_appUnlocked){
+    const el=document.getElementById('app-login');
+    if(el)el.style.display='none';
+  }
+})();
+
+function checkAppPw(){
+  const v = document.getElementById('app-pw-inp').value;
+  const err = document.getElementById('app-pw-err');
+  const appPw = CFG.appPw || 'ccs2024';
+  if(v === appPw){
+    _appUnlocked = true;
+    sessionStorage.setItem('ccs_app_session','1');
+    const el = document.getElementById('app-login');
+    el.classList.add('hide');
+    setTimeout(()=>el.style.display='none', 400);
+    showCelebration('🎉','Welcome to CCS Portal!','Cambridge Cloud Solutions — Attendance System. Have a productive day! 🚀');
+  } else {
+    err.textContent = 'Incorrect password. Please try again.';
+    document.getElementById('app-pw-inp').value='';
+    document.getElementById('app-pw-inp').focus();
+    beep('late');
+    const inp = document.getElementById('app-pw-inp');
+    inp.style.borderColor='var(--rose)';
+    setTimeout(()=>{inp.style.borderColor='';err.textContent='';},2500);
+  }
+}
+
+
+function addNotif(type,title,meta,link){
+  _notifs.unshift({id:Date.now(),type,title,meta,link,read:false,ts:new Date().toLocaleString()});
+  if(_notifs.length>50)_notifs=_notifs.slice(0,50);
+  saveNotifs();renderNotifs();
+}
+
+function renderNotifs(){
+  const list=document.getElementById('notif-list');
+  const dot=document.getElementById('notif-dot');
+  const cnt=document.getElementById('notif-count');
+  const unread=_notifs.filter(n=>!n.read).length;
+  if(unread>0){dot.style.display='block';cnt.textContent=unread+' new';}
+  else{dot.style.display='none';cnt.textContent='All read';}
+  if(!_notifs.length){list.innerHTML='<div class="notif-empty">No notifications yet</div>';return}
+  const icons={login:'fa-unlock',clockin:'fa-fingerprint',leave:'fa-umbrella-beach',notice:'fa-bullhorn',late:'fa-clock',logout:'fa-right-from-bracket'};
+  const cols={login:'var(--blue2)',clockin:'var(--green2)',leave:'var(--violet)',notice:'var(--amber)',late:'var(--amber)',logout:'#ff7095'};
+  list.innerHTML=_notifs.slice(0,20).map(n=>`<div class="notif-item${n.read?'':' unread'}" onclick="markNotifRead(${n.id})">
+    <div class="notif-ico" style="background:rgba(0,0,0,.3);color:${cols[n.type]||'var(--txt2)'}"><i class="fa-solid ${icons[n.type]||'fa-bell'}"></i></div>
+    <div class="notif-body">
+      <div class="notif-title">${n.title}</div>
+      <div class="notif-meta">${n.meta} &nbsp;·&nbsp; ${n.ts}</div>
+      ${n.link?`<a href="${n.link}" target="_blank" class="wa-notif-btn" style="margin-top:4px;display:inline-flex"><i class="fa-brands fa-whatsapp"></i> Send WA Alert</a>`:''}
+    </div>
+  </div>`).join('');
+}
+
+function markNotifRead(id){_notifs=_notifs.map(n=>n.id===id?{...n,read:true}:n);saveNotifs();renderNotifs();}
+function clearNotifs(){_notifs=[];saveNotifs();renderNotifs();}
+function openNotifPanel(){document.getElementById('notif-panel').classList.add('open');}
+function closeNotifPanel(){document.getElementById('notif-panel').classList.remove('open');}
+// Close on outside click
+document.addEventListener('click',e=>{
+  const p=document.getElementById('notif-panel');
+  const b=document.getElementById('notif-bell');
+  if(p.classList.contains('open')&&!p.contains(e.target)&&!b.contains(e.target))closeNotifPanel();
+});
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  WHATSAPP ALERT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function buildWALink(num,msg){
+  const n=num.replace(/[^0-9]/g,'');
+  return`https://wa.me/${n}?text=${encodeURIComponent(msg)}`;
+}
+
+function sendAdminLoginWA(name){
+  const now=new Date().toLocaleString();
+  const msg=`🔐 *CCS Attendance Portal — Admin Login*\n\n👤 *Name:* ${name||'Unknown'}\n🕐 *Time:* ${now}\n🏢 *Cambridge Cloud Solutions*\n\nAdmin access was granted on the attendance portal.`;
+  const n1=CFG.waNum1||'+923451273461';
+  const n2=CFG.waNum2||'';
+  // Generate links
+  const links=[buildWALink(n1,msg)];
+  if(n2)links.push(buildWALink(n2,msg));
+  return{msg,links};
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  ADMIN PASSWORD
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function checkAdmPw(){
+  const name = document.getElementById('adm-name-inp').value.trim();
+  const v = document.getElementById('adm-pw-inp').value;
+  if(!name){document.getElementById('adm-pw-err').textContent='Please enter your name first.';document.getElementById('adm-name-inp').focus();return}
+  if(v === CFG.admPw){
+    _admUnlocked = true;
+    closeM('adm-lock');
+    if(_pendingNav){
+      const{pg,btn}=_pendingNav; _pendingNav=null;
+      nav(pg,btn);
+    }
+    // Show celebration
+    showCelebration('🔓',`Welcome, ${name}!`,'You have successfully logged into CCS Admin Portal — Cambridge Cloud Solutions');
+    beep('in');
+
+    // Build WA alert
+    const{msg,links}=sendAdminLoginWA(name);
+    // Add notification with WA links
+    addNotif('login',`Admin login: ${name}`,`Logged in at ${new Date().toLocaleTimeString()}`,links[0]);
+    if(links[1])addNotif('login',`Alert sent to 2nd number`,`WA: ${CFG.waNum2}`,links[1]);
+
+    // Auto-open WA for each number
+    setTimeout(()=>{
+      links.forEach((lnk,i)=>setTimeout(()=>window.open(lnk,'_blank'),i*800));
+    },1500);
+
+    clearTimeout(_admTimer);
+    _admTimer = setTimeout(()=>{_admUnlocked=false;toast('🔒 Admin session expired','w');},15*60*1000);
+  } else {
+    document.getElementById('adm-pw-err').textContent='Incorrect password. Try again.';
+    document.getElementById('adm-pw-inp').value='';
+    document.getElementById('adm-pw-inp').focus();
+    beep('late');
+  }
+}
+let _admTimer = null;
+
+function changeAdmPw(){
+  const np = document.getElementById('pw-new').value.trim();
+  const cp = document.getElementById('pw-confirm').value.trim();
+  const msg = document.getElementById('pw-msg');
+  if(!np){msg.style.color='#ff7095';msg.textContent='Password cannot be empty.';return}
+  if(np.length<4){msg.style.color='#ff7095';msg.textContent='Min 4 characters.';return}
+  if(np!==cp){msg.style.color='#ff7095';msg.textContent='Passwords do not match.';return}
+  CFG.admPw=np;saveCFG();
+  document.getElementById('pw-new').value='';
+  document.getElementById('pw-confirm').value='';
+  msg.style.color='var(--green2)';msg.textContent='✅ Admin password changed!';
+  setTimeout(()=>msg.textContent='',3000);
+  toast('Admin password updated','s');
+}
+
+function changeLvPw(){
+  const np = document.getElementById('lv-pw-new').value.trim();
+  const cp = document.getElementById('lv-pw-confirm').value.trim();
+  const msg = document.getElementById('pw-msg');
+  if(!np){msg.style.color='#ff7095';msg.textContent='Password cannot be empty.';return}
+  if(np!==cp){msg.style.color='#ff7095';msg.textContent='Passwords do not match.';return}
+  CFG.lvPw=np;saveCFG();
+  document.getElementById('lv-pw-new').value='';
+  document.getElementById('lv-pw-confirm').value='';
+  msg.style.color='var(--green2)';msg.textContent='✅ Leave password changed!';
+  setTimeout(()=>msg.textContent='',3000);
+  toast('Leave password updated','s');
+}
+
+function saveWANums(){
+  CFG.waNum1=document.getElementById('wa-num1').value.trim()||'+923451273461';
+  CFG.waNum2=document.getElementById('wa-num2').value.trim()||'';
+  saveCFG();toast('WhatsApp numbers saved ✅','s');
+}
+
+function changeAppPw(){
+  const np=(document.getElementById('app-pw-new')||{}).value||'';
+  const cp=(document.getElementById('app-pw-confirm')||{}).value||'';
+  const msg=document.getElementById('pw-msg');
+  if(!np||np.length<4){msg.style.color='var(--rose)';msg.textContent='Min 4 characters.';return}
+  if(np!==cp){msg.style.color='var(--rose)';msg.textContent='Passwords do not match.';return}
+  CFG.appPw=np;saveCFG();
+  msg.style.color='var(--green2)';msg.textContent='✅ App password changed! Use it next login.';
+  setTimeout(()=>msg.textContent='',3000);
+  toast('App login password updated','s');
+}
+
+function toggleAdmLock(){
+  CFG.admLock=!CFG.admLock;saveCFG();
+  const lbl=document.getElementById('adm-lock-lbl');
+  const btn=document.getElementById('adm-lock-toggle');
+  if(CFG.admLock){lbl.textContent='Lock Enabled';btn.style.color='var(--green2)';toast('🔒 Admin lock ON','s');}
+  else{lbl.textContent='Lock Disabled';btn.style.color='#ff7095';toast('🔓 Admin lock OFF','w');}
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  LEAVE LOCK
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function openLvLock(){
+  const eid=parseInt(document.getElementById('lv-emp').value);
+  if(!eid){toast('Select employee first','e');return}
+  const from=document.getElementById('lv-from').value;
+  const to=document.getElementById('lv-to').value;
+  if(!from||!to){toast('Select dates first','e');return}
+  document.getElementById('lv-lock-name').value='';
+  document.getElementById('lv-lock-pw').value='';
+  document.getElementById('lv-lock-err').textContent='';
+  openM('lv-lock');
+}
+
+function checkLvLock(){
+  const name=document.getElementById('lv-lock-name').value.trim();
+  const pw=document.getElementById('lv-lock-pw').value;
+  const err=document.getElementById('lv-lock-err');
+  if(!name){err.textContent='Please enter your name.';return}
+  if(pw!==CFG.lvPw){err.textContent='Incorrect leave password.';document.getElementById('lv-lock-pw').value='';return}
+  closeM('lv-lock');
+  submitLeaveActual(name);
+}
+
+function toast(msg,type='i'){
+  const icons={s:'fa-circle-check',e:'fa-circle-xmark',w:'fa-triangle-exclamation',i:'fa-circle-info'};
+  const t=document.createElement('div');
+  t.className=`t-item t${type.toUpperCase()}`;
+  t.innerHTML=`<i class="fa-solid ${icons[type]}"></i><span>${msg}</span>`;
+  document.getElementById('toast-c').prepend(t);
+  setTimeout(()=>t.remove(),3300);
+}
+
+function beep(type){
+  try{
+    const ac=new(window.AudioContext||window.webkitAudioContext)();
+    if(type==='in'){
+      // Clock in: two rising tones — cheerful success
+      [0,.15].forEach((delay,idx)=>{
+        const o=ac.createOscillator(),g=ac.createGain();
+        o.connect(g);g.connect(ac.destination);
+        o.type='sine';o.frequency.value=idx===0?660:880;
+        g.gain.setValueAtTime(0,ac.currentTime+delay);
+        g.gain.linearRampToValueAtTime(.22,ac.currentTime+delay+.03);
+        g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+delay+.35);
+        o.start(ac.currentTime+delay);o.stop(ac.currentTime+delay+.4);
+      });
+    } else if(type==='out'){
+      // Clock out: two falling tones — clean goodbye
+      [0,.15].forEach((delay,idx)=>{
+        const o=ac.createOscillator(),g=ac.createGain();
+        o.connect(g);g.connect(ac.destination);
+        o.type='sine';o.frequency.value=idx===0?550:440;
+        g.gain.setValueAtTime(0,ac.currentTime+delay);
+        g.gain.linearRampToValueAtTime(.18,ac.currentTime+delay+.03);
+        g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+delay+.4);
+        o.start(ac.currentTime+delay);o.stop(ac.currentTime+delay+.45);
+      });
+    } else if(type==='late'){
+      // Late: buzzy warning descending tone
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);
+      o.type='sawtooth';o.frequency.setValueAtTime(300,ac.currentTime);
+      o.frequency.linearRampToValueAtTime(180,ac.currentTime+.4);
+      g.gain.setValueAtTime(.15,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.45);
+      o.start();o.stop(ac.currentTime+.5);
+    } else if(type==='notice'){
+      // Notice: bright chime
+      [0,.12,.24].forEach((delay,idx)=>{
+        const o=ac.createOscillator(),g=ac.createGain();
+        o.connect(g);g.connect(ac.destination);
+        o.type='sine';o.frequency.value=[784,880,1047][idx];
+        g.gain.setValueAtTime(0,ac.currentTime+delay);
+        g.gain.linearRampToValueAtTime(.15,ac.currentTime+delay+.02);
+        g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+delay+.3);
+        o.start(ac.currentTime+delay);o.stop(ac.currentTime+delay+.35);
+      });
+    }
+  }catch(e){}
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  MODALS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function openM(id){document.getElementById(id).classList.add('open')}
+function closeM(id){document.getElementById(id).classList.remove('open')}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  EMPLOYEES
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function addEmp(){
+  const name=document.getElementById('e-n').value.trim();
+  const role=document.getElementById('e-r').value.trim();
+  const dept=document.getElementById('e-d').value.trim();
+  const grace=parseInt(document.getElementById('e-g').value)||20;
+  const start=document.getElementById('e-s').value||'09:00';
+  const end=document.getElementById('e-e').value||'18:00';
+  if(!name||!role){toast('Name & designation required','e');return}
+  const empId=Date.now();
+  const emp={id:empId,name,role,dept,start,end,grace,lateCount:0};
+  D.emps.push(emp);
+  // Save photo if selected (still localStorage for photos)
+  const photoFile=document.getElementById('e-photo');
+  if(photoFile&&photoFile._base64){
+    localStorage.setItem('ccs_photo_'+empId,photoFile._base64);
+    photoFile._base64=null;
+  }
+  await sbSaveEmp(emp);
+  ['e-n','e-r','e-d'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('e-photo-preview').innerHTML='<i class="fa-solid fa-camera"></i>';
+  document.getElementById('e-photo-preview').style.background='var(--blue-dim)';
+  toast(`${name} added`,'s');rdAdmin();fillDrops();
+}
+
+function previewNewEmpPhoto(input){
+  if(!input.files||!input.files[0])return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    input._base64=e.target.result;
+    const prev=document.getElementById('e-photo-preview');
+    prev.innerHTML=`<img src="${e.target.result}" style="width:64px;height:64px;border-radius:50%;object-fit:cover"/>`;
+    prev.style.background='transparent';
+    prev.style.border='2px solid var(--blue2)';
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+async function delEmp(id){
+  if(!confirm('Remove this employee and all their records?'))return;
+  D.emps=D.emps.filter(e=>e.id!==id);
+  D.att=D.att.filter(a=>a.empId!==id);
+  localStorage.removeItem('ccs_photo_'+id);
+  await sbDelEmp(id);
+  rdAdmin();fillDrops();toast('Employee removed','w');
+}
+
+function fillDrops(){
+  ['ck-emp','lv-emp','sun-e1','m-emp'].forEach(sid=>{
+    const el=document.getElementById(sid);if(!el)return;
+    const prev=el.value;
+    el.innerHTML='<option value="">— Select —</option>';
+    D.emps.forEach(e=>el.innerHTML+=`<option value="${e.id}">${e.name} — ${e.role}</option>`);
+    if(prev)el.value=prev;
+  });
+  const e2=document.getElementById('sun-e2');
+  if(e2){
+    const prev=e2.value;
+    e2.innerHTML='<option value="">— None —</option>';
+    D.emps.forEach(e=>e2.innerHTML+=`<option value="${e.id}">${e.name}</option>`);
+    if(prev)e2.value=prev;
+  }
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  CLOCK MODAL
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let _ckAction='in';
+
+function openCK(action){
+  _ckAction=action;fillDrops();
+  document.getElementById('ck-emp').value='';
+  document.getElementById('ck-sinfo').style.display='none';
+  document.getElementById('ck-lg').style.display='none';
+  document.getElementById('ck-og').style.display='none';
+  document.getElementById('ck-in-recap').style.display='none';
+  document.getElementById('ck-early-warn').style.display='none';
+  document.getElementById('ck-hrs-preview').style.display='none';
+  document.getElementById('ck-status-row').style.display='none';
+  document.getElementById('ck-lr').value='';
+  document.getElementById('ck-or').value='';
+
+  // Pre-fill time with current time
+  const n=new Date();
+  const ti=document.getElementById('ck-ti');
+  ti.value=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  ti._touched=false;
+
+  const cb=document.getElementById('ck-cb');
+  if(action==='in'){
+    document.getElementById('ck-mhd').innerHTML='<i class="fa-solid fa-fingerprint" style="color:var(--green2)"></i> Clock In';
+    document.getElementById('ck-tl').textContent='Clock In Time — type manually if needed';
+    cb.className='btn btn-g fgrow';
+    cb.innerHTML='<i class="fa-solid fa-fingerprint"></i> Confirm Clock In';
+  } else {
+    document.getElementById('ck-mhd').innerHTML='<i class="fa-solid fa-right-from-bracket" style="color:#ff7095"></i> Clock Out';
+    document.getElementById('ck-tl').textContent='Clock Out Time — type manually if needed';
+    document.getElementById('ck-og').style.display='block';
+    cb.className='btn btn-r fgrow';
+    cb.innerHTML='<i class="fa-solid fa-right-from-bracket"></i> Confirm Clock Out';
+  }
+  openM('ck-m');
+}
+
+function onTimeEdit(){
+  const ti=document.getElementById('ck-ti');
+  ti._touched=true;
+  const eid=parseInt(document.getElementById('ck-emp').value);
+  if(!eid)return;
+  if(_ckAction==='in') checkLate(eid,ti.value);
+  else updateOutPreview(eid,ti.value);
+}
+
+function onEmpSel(){
+  const eid=parseInt(document.getElementById('ck-emp').value);
+  if(!eid){document.getElementById('ck-sinfo').style.display='none';document.getElementById('ck-in-recap').style.display='none';return}
+  const emp=D.emps.find(e=>e.id===eid);if(!emp)return;
+  document.getElementById('ck-sinfo').style.display='block';
+  const[sh,sm]=emp.start.split(':').map(Number);
+  const grace=parseInt(emp.grace)||20;
+  const deadlineMin=sh*60+sm+grace;
+  const dh=Math.floor(deadlineMin/60),dm=deadlineMin%60;
+  document.getElementById('ck-shf').textContent=`${emp.start} – ${emp.end}`;
+  document.getElementById('ck-grc').textContent=`${grace} min  ·  On time if before ${pad(dh)}:${pad(dm)}`;
+
+  const ti=document.getElementById('ck-ti');
+  if(_ckAction==='in'){
+    checkLate(eid,ti.value);
+  } else {
+    // Show previous clock-in time using active day
+    const dk=activeDayKey();
+    const rec=D.att.find(a=>a.empId===eid&&a.date===dk);
+    const recap=document.getElementById('ck-in-recap');
+    if(rec&&rec.inTime){
+      document.getElementById('ck-in-time').textContent=rec.inTime;
+      recap.style.display='block';
+    } else recap.style.display='none';
+    updateOutPreview(eid,ti.value);
+  }
+}
+
+function checkLate(eid,tv){
+  if(!tv)return;
+  const emp=D.emps.find(e=>e.id===eid);if(!emp)return;
+  const[sh,sm]=emp.start.split(':').map(Number);
+  const grace=parseInt(emp.grace)||20;
+  const deadlineMin=sh*60+sm+grace;
+  const[ih,im]=tv.split(':').map(Number);
+  const arriveMin=ih*60+im;
+  const shiftMin=sh*60+sm;
+  const late=arriveMin>deadlineMin;
+  const minutesDiff=arriveMin-shiftMin;
+  const statusRow=document.getElementById('ck-status-row');
+  const badge=document.getElementById('ck-status-badge');
+  const lg=document.getElementById('ck-lg');
+  statusRow.style.display='block';
+  if(late){
+    const minsLate=arriveMin-deadlineMin;
+    badge.style.background='rgba(255,179,64,.12)';
+    badge.style.border='1px solid rgba(255,179,64,.3)';
+    badge.style.color='var(--amber)';
+    badge.innerHTML=`<i class="fa-solid fa-triangle-exclamation"></i> LATE — ${minsLate} min past grace period`;
+    lg.style.display='block';
+  } else {
+    const minsEarly=deadlineMin-arriveMin;
+    badge.style.background='rgba(57,255,20,.08)';
+    badge.style.border='1px solid rgba(57,255,20,.25)';
+    badge.style.color='var(--green2)';
+    badge.innerHTML=`<i class="fa-solid fa-circle-check"></i> ON TIME${minsEarly>0?' — '+minsEarly+' min within grace':''}`;
+    lg.style.display='none';
+  }
+}
+
+function updateOutPreview(eid,outTv){
+  if(!outTv)return;
+  const dk=activeDayKey();
+  const rec=D.att.find(a=>a.empId===eid&&a.date===dk);
+  const emp=D.emps.find(e=>e.id===eid);
+  if(!rec||!rec.inTime||!emp)return;
+  const hrs=calcHrs(rec.inTime,outTv);
+  const ot=calcOT(hrs,emp);
+  const stdH=getStdH(emp);
+  // Early leave check
+  const[eh,em]=emp.end.split(':').map(Number);
+  const[oh,om]=outTv.split(':').map(Number);
+  const endMin=eh*60+em;
+  const outMin=oh*60+om;
+  const earlyWarn=document.getElementById('ck-early-warn');
+  const earlyMsg=document.getElementById('ck-early-msg');
+  if(outMin<endMin){
+    const diff=endMin-outMin;
+    earlyWarn.style.display='block';
+    earlyMsg.textContent=`Leaving ${diff} min before shift end (${emp.end})`;
+  } else earlyWarn.style.display='none';
+  // Hours preview
+  const prev=document.getElementById('ck-hrs-preview');
+  prev.style.display='block';
+  document.getElementById('ck-hrs-val').textContent=hrs.toFixed(2)+'h';
+  document.getElementById('ck-ot-val').textContent=ot>0?'+'+ot.toFixed(2)+'h':'None';
+}
+
+async function confirmCK(){
+  const eid=parseInt(document.getElementById('ck-emp').value);
+  if(!eid){toast('Please select employee','e');return}
+  const emp=D.emps.find(e=>e.id===eid);if(!emp)return;
+  const tv=document.getElementById('ck-ti').value;
+  if(!tv){toast('Please enter a time','e');return}
+  const dk=activeDayKey();
+  let rec=D.att.find(a=>a.empId===eid&&a.date===dk);
+
+  if(_ckAction==='in'){
+    if(rec&&rec.inTime){toast(`${emp.name} already clocked in for this shift at ${rec.inTime}`,'w');closeM('ck-m');return}
+    const[sh,sm]=emp.start.split(':').map(Number);
+    const grace=parseInt(emp.grace)||20;
+    const deadlineMin=sh*60+sm+grace;
+    const[ih,im]=tv.split(':').map(Number);
+    const late=(ih*60+im)>deadlineMin;
+    const lr=document.getElementById('ck-lr').value.trim();
+    const entry={
+      id:Date.now(),empId:eid,empName:emp.name,empRole:emp.role,
+      date:dk,inTime:tv,outTime:null,hours:0,ot:0,
+      lateReason:late?lr:'',outReason:'',status:late?'late':'present'
+    };
+    if(!rec){D.att.push(entry);rec=entry;}
+    else{rec.inTime=tv;rec.lateReason=late?lr:'';rec.status=late?'late':'present';}
+    if(late){
+      emp.lateCount=(emp.lateCount||0)+1;
+      beep('late');
+      const minsLate=(ih*60+im)-deadlineMin;
+      const msg=emp.lateCount%3===0
+        ?`⚠️ ${emp.name}: ${emp.lateCount} lates — 1 OFF deducted!`
+        :`🕐 ${emp.name} late by ${minsLate} min (total lates: ${emp.lateCount})`;
+      setTimeout(()=>toast(msg,'w'),300);
+      addNotif('late',`${emp.name} clocked in LATE`,`${minsLate} min late at ${tv}`);
+    } else {
+      beep('in');
+      showCelebration('✅',`${emp.name} — ON TIME!`,`Clocked in at ${tv}. Have a great day! 🚀`);
+      addNotif('clockin',`${emp.name} clocked IN`,`On time at ${tv}`);
+    }
+    toast(`✅ ${emp.name} clocked IN at ${tv} — ${late?'LATE':'ON TIME'}`,'s');
+    await sbSaveAtt(rec);
+    await sbSaveEmp(emp);
+  } else {
+    if(!rec||!rec.inTime){toast(`${emp.name} hasn't clocked in for this shift yet`,'e');closeM('ck-m');return}
+    if(rec.outTime){toast(`${emp.name} already clocked out at ${rec.outTime}`,'w');closeM('ck-m');return}
+    rec.outTime=tv;
+    rec.outReason=document.getElementById('ck-or').value.trim();
+    rec.hours=calcHrs(rec.inTime,rec.outTime);
+    if(rec.hours<=0){
+      const[ih,im]=rec.inTime.split(':').map(Number);
+      const[oh,om]=tv.split(':').map(Number);
+      rec.hours=parseFloat((((oh+24)*60+om-(ih*60+im))/60).toFixed(2));
+    }
+    rec.ot=calcOT(rec.hours,emp);
+    beep('out');
+    const otStr=rec.ot>0?` | OT: +${rec.ot.toFixed(2)}h`:'';
+    toast(`👋 ${emp.name} OUT at ${tv} — ${rec.hours.toFixed(2)}h worked${otStr}`,'s');
+    showCelebration('👋',`${emp.name} — Clocked Out`,`${rec.hours.toFixed(2)}h worked${rec.ot>0?' · OT: +'+rec.ot.toFixed(2)+'h':''} 💪`);
+    addNotif('clockin',`${emp.name} clocked OUT`,`At ${tv} · ${rec.hours.toFixed(2)}h${otStr}`);
+    await sbSaveAtt(rec);
+  }
+  closeM('ck-m');updPunch();rdDash();rdClock();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  PUNCH STATUS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function updPunch(){
+  const dk=activeDayKey();
+  const active=D.att.filter(a=>a.date===dk&&a.inTime&&!a.outTime);
+  [['d-sdot','d-stxt','d-pill'],['c-sdot','c-stxt','c-pill']].forEach(([sd,st,sp])=>{
+    const dot=document.getElementById(sd);
+    const txt=document.getElementById(st);
+    if(active.length){
+      if(dot){dot.classList.add('live')}
+      if(txt){txt.textContent=active.map(a=>a.empName).join(', ')+' — in';txt.parentElement.style.color='var(--green2)'}
+    } else {
+      if(dot)dot.classList.remove('live');
+      if(txt){txt.textContent='No active clock-ins';if(txt.parentElement)txt.parentElement.style.color='var(--txt3)'}
+    }
+  });
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  DASHBOARD
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let _dashDeptFilter='all';
+
+function rdDash(){
+  const dk=activeDayKey();
+  const recs=D.att.filter(a=>a.date===dk);
+  const present=recs.filter(r=>r.status==='present'||r.status==='late').length;
+  const late=recs.filter(r=>r.status==='late').length;
+  const onLeave=D.leaves.filter(l=>l.status==='approved'&&l.from<=dk&&l.to>=dk).length;
+  const absent=Math.max(0,D.emps.length-present-onLeave);
+  document.getElementById('s0').textContent=present;
+  document.getElementById('s1').textContent=late;
+  document.getElementById('s2').textContent=absent;
+  document.getElementById('s3').textContent=onLeave;
+  const n=new Date();
+  const totalMin=n.getHours()*60+n.getMinutes();
+  const sessionNote=totalMin<580?` — early session (yesterday's shift)`:'';
+  document.getElementById('dash-sub').textContent=`${DAYS_W[n.getDay()]}, ${n.getDate()} ${MONTHS[n.getMonth()]} ${n.getFullYear()} — ${D.emps.length} employees${sessionNote}`;
+
+  // Session window info bar
+  const sbar=document.getElementById('session-bar');
+  if(sbar){
+    if(totalMin<580){
+      sbar.style.display='flex';
+      sbar.innerHTML=`<i class="fa-solid fa-moon" style="color:var(--violet)"></i> <span style="color:#c4aaff">Early hours — showing <strong>${dk}</strong> shift records. New day list starts at <strong>9:40 AM</strong></span>`;
+    } else {
+      sbar.style.display='flex';
+      sbar.innerHTML=`<i class="fa-solid fa-sun" style="color:var(--amber)"></i> <span style="color:var(--amber)">Active session: <strong>${dk}</strong> — resets tomorrow at 9:40 AM</span>`;
+    }
+  }
+
+  // Build dept filter chips
+  const depts=['all',...new Set(D.emps.map(e=>e.dept||'General').filter(Boolean))];
+  const fc=document.getElementById('dash-dept-chips');
+  if(fc){
+    fc.innerHTML=depts.map(d=>`<button class="fchip${_dashDeptFilter===d?' on':''}" onclick="setDashDept('${d}',this)">${d==='all'?'All Depts':d}</button>`).join('');
+  }
+
+  document.getElementById('today-ct').textContent=recs.length?`${recs.length} records`:'';
+
+  // Today summary bar
+  const tsb=document.getElementById('today-summary-bar');
+  if(tsb){
+    const clocedIn=recs.filter(r=>r.inTime&&!r.outTime).length;
+    const clcOut=recs.filter(r=>r.inTime&&r.outTime).length;
+    const todayOT=recs.reduce((s,r)=>s+(r.ot||0),0);
+    const todayHrs=recs.reduce((s,r)=>s+(r.hours||0),0);
+    tsb.innerHTML=[
+      clocedIn>0?`<span style="display:flex;align-items:center;gap:5px;padding:5px 10px;background:rgba(57,255,20,.08);border:1px solid rgba(57,255,20,.2);border-radius:8px;font-size:10px;font-weight:700;color:var(--green2)"><i class="fa-solid fa-door-open"></i> ${clocedIn} Still In</span>`:'',
+      clcOut>0?`<span style="display:flex;align-items:center;gap:5px;padding:5px 10px;background:rgba(255,61,113,.07);border:1px solid rgba(255,61,113,.2);border-radius:8px;font-size:10px;font-weight:700;color:#ff7095"><i class="fa-solid fa-door-closed"></i> ${clcOut} Clocked Out</span>`:'',
+      todayHrs>0?`<span style="display:flex;align-items:center;gap:5px;padding:5px 10px;background:var(--blue-dim);border:1px solid rgba(10,79,212,.2);border-radius:8px;font-size:10px;font-weight:700;color:var(--blue2)"><i class="fa-solid fa-clock"></i> ${todayHrs.toFixed(1)}h Reg</span>`:'',
+      todayOT>0?`<span style="display:flex;align-items:center;gap:5px;padding:5px 10px;background:rgba(179,102,255,.08);border:1px solid rgba(179,102,255,.2);border-radius:8px;font-size:10px;font-weight:700;color:var(--violet)"><i class="fa-solid fa-bolt"></i> ${todayOT.toFixed(1)}h OT</span>`:'',
+    ].filter(Boolean).join('');
+  }
+
+  renderDashLog(recs,dk);
+  updPunch();
+}
+
+function setDashDept(dept,btn){
+  _dashDeptFilter=dept;
+  document.querySelectorAll('#dash-dept-chips .fchip').forEach(c=>c.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  const dk=activeDayKey();
+  renderDashLog(D.att.filter(a=>a.date===dk),dk);
+}
+
+function renderDashLog(recs,dk){
+  // Filter by dept
+  let filtered=recs;
+  if(_dashDeptFilter!=='all'){
+    const empIds=D.emps.filter(e=>(e.dept||'General')===_dashDeptFilter).map(e=>e.id);
+    filtered=recs.filter(r=>empIds.includes(r.empId));
+  }
+  const tb=document.getElementById('d-log');
+  if(!filtered.length){
+    tb.innerHTML=`<tr><td colspan="7" style="text-align:center;color:#6a88a8;padding:28px;font-style:italic">${recs.length?'No records for this department':'No clock-ins yet for this session'}</td></tr>`;
+    return;
+  }
+  tb.innerHTML=filtered.map((r,i)=>{
+    const bc=r.status==='late'?'bL':r.status==='present'?'bP':'bA';
+    const ot=r.ot>0?`<span class="ot-tag"><i class="fa-solid fa-bolt"></i>${r.ot}h</span>`:'<span style="color:#6a88a8">—</span>';
+    const emp=D.emps.find(e=>e.id===r.empId);
+    const dept=emp?.dept||'';
+    return`<tr class="${r.status==='late'?'rL':''}">
+      <td><div style="display:flex;align-items:center;gap:8px">${getEmpPhotoEl(r.empId,r.empName,i,32)}<div><strong style="color:var(--txt)">${r.empName}</strong>${dept?`<div style="font-size:9px;color:var(--txt3);margin-top:1px">${dept}</div>`:''}</div></div></td>
+      <td style="color:#a8bfd8">${r.empRole||'—'}</td>
+      <td style="color:var(--green2);font-family:var(--mono);font-weight:700">${r.inTime||'—'}</td>
+      <td style="color:#ff7095;font-family:var(--mono);font-weight:700">${r.outTime||'—'}</td>
+      <td style="color:#a8bfd8;font-family:var(--mono)">${r.hours?r.hours+'h':'—'}</td>
+      <td>${ot}</td>
+      <td><span class="badge ${bc}">${r.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  CLOCK PAGE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function rdClock(){
+  fillDrops();
+  showPinnedNotices();
+  const n=new Date();
+  const ws=new Date(n);ws.setDate(n.getDate()-n.getDay());
+  const wDs=Array.from({length:7},(_,i)=>{const d=new Date(ws);d.setDate(d.getDate()+i);return d.toISOString().split('T')[0]});
+  const recs=D.att.filter(a=>wDs.includes(a.date));
+  const tb=document.getElementById('wk-log');
+  if(!recs.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--txt3);padding:24px;font-style:italic">No records this week</td></tr>';updPunch();return}
+  tb.innerHTML=recs.map(r=>{
+    const bc=r.status==='late'?'bL':'bP';
+    const ot=r.ot>0?`<span class="ot-tag"><i class="fa-solid fa-bolt"></i>${r.ot}h</span>`:'<span style="color:var(--txt3)">—</span>';
+    return`<tr class="${r.status==='late'?'rL':''}">
+      <td style="font-family:var(--mono);color:var(--txt2)">${r.date}</td>
+      <td style="color:var(--txt)">${r.empName}</td>
+      <td style="color:var(--green2);font-family:var(--mono)">${r.inTime||'—'}</td>
+      <td style="color:#ff7095;font-family:var(--mono)">${r.outTime||'—'}</td>
+      <td style="font-family:var(--mono);color:var(--txt2)">${r.hours?r.hours+'h':'—'}</td>
+      <td>${ot}</td>
+      <td><span class="badge ${bc}">${r.status}</span></td>
+      <td><div style="display:flex;gap:4px">
+        <button class="ibtn" style="background:var(--blue-dim);color:var(--blue2)" onclick="openEdit(${r.id})"><i class="fa-solid fa-pen"></i></button>
+        <button class="ibtn" style="background:var(--rose-dim);color:#ff7095" onclick="delRec(${r.id})"><i class="fa-solid fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  updPunch();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  LEAVE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function submitLeave(){
+  // Now intercepted by openLvLock
+  openLvLock();
+}
+
+async function submitLeaveActual(submitterName){
+  const eid=parseInt(document.getElementById('lv-emp').value);
+  const from=document.getElementById('lv-from').value;
+  const to=document.getElementById('lv-to').value;
+  const type=document.getElementById('lv-type').value;
+  const reason=document.getElementById('lv-reason').value.trim();
+  if(!eid||!from||!to||!reason){toast('All fields required','e');return}
+  const emp=D.emps.find(e=>e.id===eid);if(!emp)return;
+  const days=Math.max(1,Math.ceil((new Date(to)-new Date(from))/(864e5))+1);
+  const lv={id:Date.now()+'',empId:eid,empName:emp.name,from,to,days,type,reason,status:'pending',applied:todayKey(),submittedBy:submitterName};
+  const newId=await sbSaveLeave(lv);
+  if(newId)lv.id=newId;
+  D.leaves.push(lv);
+  document.getElementById('lv-reason').value='';
+  toast(`✅ Leave submitted for ${emp.name}`,'s');
+  addNotif('leave',`Leave request: ${emp.name}`,`${days} day(s) — ${type} — by ${submitterName}`);
+  showCelebration('🏖️',`Leave Submitted!`,`${emp.name}'s ${type} leave request (${days} day${days>1?'s':''}) has been submitted for approval.`);
+  rdLeave();rdAdmin();
+}
+
+
+
+async function actLeave(id,approve){
+  const l=D.leaves.find(x=>x.id===id);if(!l)return;
+  l.status=approve?'approved':'rejected';
+  await sbUpdateLeaveStatus(id, l.status);
+  toast(approve?`✅ Leave approved: ${l.empName}`:`❌ Rejected: ${l.empName}`,approve?'s':'w');
+  rdLeave();rdAdmin();
+}
+
+async function delLeave(id){
+  if(!confirm('Delete this leave record?'))return;
+  D.leaves=D.leaves.filter(l=>l.id!==id);
+  await sbDelLeave(id);
+  toast('Leave deleted','w');rdLeave();rdAdmin();
+}
+
+function rdLeave(){
+  fillDrops();
+  const dk=todayKey();
+  document.getElementById('lv-from').value=dk;
+  document.getElementById('lv-to').value=dk;
+  const pct=D.leaves.filter(l=>l.status==='pending').length;
+  document.getElementById('lv-pct').textContent=`${pct} pending`;
+  const tb=document.getElementById('lv-hist');
+  if(!D.leaves.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--txt3);padding:24px;font-style:italic">No records</td></tr>';return}
+  tb.innerHTML=[...D.leaves].reverse().map(l=>{
+    const sc=l.status==='approved'?'bOK':l.status==='rejected'?'bREJ':'bPEN';
+    const rc=l.status==='approved'?'rOK':l.status==='rejected'?'rREJ':'rPEN';
+    const act=l.status==='pending'
+      ?`<div style="display:flex;gap:4px">
+          <button class="ibtn" style="background:var(--green-dim);color:var(--green2)" title="Approve" onclick="actLeave('${l.id}',true)"><i class="fa-solid fa-check"></i></button>
+          <button class="ibtn" style="background:var(--rose-dim);color:#ff7095" title="Reject" onclick="actLeave('${l.id}',false)"><i class="fa-solid fa-xmark"></i></button>
+        </div>`
+      :`<button class="ibtn" style="background:var(--rose-dim);color:#ff7095" onclick="delLeave('${l.id}')"><i class="fa-solid fa-trash"></i></button>`;
+    return`<tr class="${rc}">
+      <td><strong>${l.empName}</strong></td>
+      <td style="font-family:var(--mono);color:var(--txt2)">${l.from}<br><span style="color:var(--txt3)">→ ${l.to}</span></td>
+      <td style="font-family:var(--mono)">${l.days}d</td>
+      <td><span class="badge bV">${l.type}</span></td>
+      <td style="max-width:110px"><span class="reason-clickable" onclick="openLeaveReason('${l.empName}','${l.type}',${JSON.stringify(l.reason)})" title="Click to read full reason">${l.reason.length>30?l.reason.slice(0,30)+'…':l.reason} ${l.reason.length>30?'<i class=\'fa-solid fa-expand\' style=\'font-size:9px\'></i>':''}</span></td>
+      <td><span class="badge ${sc}">${l.status}</span></td>
+      <td>${act}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  SUNDAY SHIFTS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function saveSun(){
+  const date=document.getElementById('sun-d').value;
+  const e1id=parseInt(document.getElementById('sun-e1').value);
+  const e2id=parseInt(document.getElementById('sun-e2').value)||null;
+  const notes=document.getElementById('sun-n').value.trim();
+  if(!date||!e1id){toast('Select date and at least one employee','e');return}
+  if(new Date(date).getDay()!==0){toast('Please select a Sunday date','e');return}
+  const e1=D.emps.find(e=>e.id===e1id);
+  const e2=e2id?D.emps.find(e=>e.id===e2id):null;
+  const s={id:Date.now()+'',date,e1:e1.name,e2:e2?e2.name:null,notes};
+  const newId=await sbSaveSunday(s);
+  if(newId)s.id=newId;
+  D.sundays.push(s);
+  toast('Sunday shift assigned','s');rdSun();
+}
+
+async function delSun(id){
+  D.sundays=D.sundays.filter(s=>s.id!==id);
+  await sbDelSunday(id);
+  rdSun();toast('Removed','w');
+}
+
+function rdSun(){
+  fillDrops();
+  const n=new Date();const diff=(7-n.getDay())%7||7;
+  const ns=new Date(n);ns.setDate(n.getDate()+diff);
+  document.getElementById('sun-d').value=ns.toISOString().split('T')[0];
+  const tb=document.getElementById('sun-list');
+  if(!D.sundays.length){tb.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--txt3);padding:24px;font-style:italic">No shifts</td></tr>';return}
+  tb.innerHTML=[...D.sundays].sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`
+    <tr class="rSUN">
+      <td style="font-family:var(--mono);font-weight:700">${s.date}</td>
+      <td>
+        <span class="badge bC"><i class="fa-solid fa-user"></i> ${s.e1}</span>
+        ${s.e2?`<br><span class="badge bC" style="margin-top:4px"><i class="fa-solid fa-user"></i> ${s.e2}</span>`:''}
+      </td>
+      <td style="color:var(--txt2)">${s.notes||'—'}</td>
+      <td><button class="ibtn" style="background:var(--rose-dim);color:#ff7095" onclick="delSun('${s.id}')"><i class="fa-solid fa-trash"></i></button></td>
+    </tr>`).join('');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  NOTICE BOARD
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const CAT_B={general:'bP',urgent:'bA',policy:'bL',holiday:'bC',event:'bV'};
+const CAT_I={general:'fa-info-circle',urgent:'fa-exclamation-circle',policy:'fa-file-contract',holiday:'fa-star',event:'fa-calendar-star'};
+let _lastNotice=null;
+
+async function postNotice(){
+  const title=document.getElementById('nt-ti').value.trim();
+  const msg=document.getElementById('nt-msg').value.trim();
+  const cat=document.getElementById('nt-cat').value;
+  const pin=document.getElementById('nt-pin').value==='yes';
+  if(!title||!msg){toast('Title & message required','e');return}
+  const n={id:Date.now()+'',title,msg,cat,pin,ts:new Date().toLocaleString('en-PK'),read:false};
+  const newId=await sbSaveNotice(n);
+  if(newId)n.id=newId;
+  D.notices.unshift(n);
+  if(pin)D.notices.sort((a,b)=>Number(b.pin)-Number(a.pin));
+  document.getElementById('nt-ti').value='';
+  document.getElementById('nt-msg').value='';
+  _lastNotice=n;
+  document.getElementById('wa-qbtn').style.display='inline-flex';
+  toast('📢 Announcement posted!','s');beep('notice');
+  addNotif('notice',`Notice: ${title}`,`${cat} · ${new Date().toLocaleTimeString()}`);
+  rdNotice();updNDot();showPinnedNotices();
+}
+
+function waQuick(){if(_lastNotice)shareWA(_lastNotice)}
+function shareWA(n){
+  const txt=encodeURIComponent(`📢 *Cambridge Cloud Solutions*\n\n*${n.title}*\n\n${n.msg}\n\n_Posted: ${n.ts}_`);
+  window.open(`https://wa.me/?text=${txt}`,'_blank');
+}
+
+async function viewNotice(id){
+  const n=D.notices.find(x=>x.id===id);if(!n)return;
+  n.read=true;
+  await sbMarkNoticeRead(id);
+  updNDot();
+  document.getElementById('nv-hd').innerHTML=`<i class="fa-solid fa-bullhorn" style="color:var(--amber)"></i>${n.title}`;
+  document.getElementById('nv-body').textContent=n.msg;
+  document.getElementById('nv-meta').innerHTML=`<span>${n.ts}</span><span class="badge ${CAT_B[n.cat]||'bP'}">${n.cat}</span>`;
+  document.getElementById('nv-wa').onclick=()=>shareWA(n);
+  openM('nv-m');rdNotice();
+}
+async function delNotice(id){
+  D.notices=D.notices.filter(n=>n.id!==id);
+  await sbDelNotice(id);
+  rdNotice();
+}
+
+function updNDot(){
+  const d=document.getElementById('n-dot');
+  if(d)d.classList.toggle('on',D.notices.some(n=>!n.read));
+}
+
+// Show top pinned notice in clock + leave sections
+function showPinnedNotices(){
+  const pinned=D.notices.find(n=>n.pin)||D.notices[0];
+  ['ck','lv'].forEach(pfx=>{
+    const bar=document.getElementById(pfx+'-pinned-notice');
+    const tEl=document.getElementById(pfx+'-pn-title');
+    const mEl=document.getElementById(pfx+'-pn-msg');
+    if(bar&&pinned){
+      bar.style.display='flex';
+      tEl.textContent=pinned.title;
+      mEl.textContent=pinned.msg.length>80?pinned.msg.slice(0,80)+'…':pinned.msg;
+    } else if(bar){
+      bar.style.display='none';
+    }
+  });
+}
+
+
+
+function rdNotice(){
+  const f=document.getElementById('n-feed');
+  if(!D.notices.length){
+    f.innerHTML='<div style="text-align:center;color:var(--txt3);padding:40px;font-size:12px"><i class="fa-regular fa-bell-slash" style="font-size:32px;display:block;margin-bottom:12px;opacity:.3"></i>No announcements yet</div>';
+    return;
+  }
+  f.innerHTML=D.notices.map(n=>`
+    <div class="n-card ${n.pin?'pinned':''}">
+      ${!n.read?'<div class="n-unread"></div>':''}
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px">
+            ${n.pin?`<span style="color:var(--amber);font-size:8px;font-weight:800;font-family:var(--display);text-transform:uppercase;letter-spacing:.5px"><i class="fa-solid fa-thumbtack"></i> PINNED</span>`:''}
+            <span class="badge ${CAT_B[n.cat]||'bP'}"><i class="fa-solid ${CAT_I[n.cat]||'fa-info-circle'}"></i> ${n.cat.toUpperCase()}</span>
+          </div>
+          <div style="font-family:var(--display);font-weight:700;font-size:15px;margin-bottom:4px;letter-spacing:.2px">${n.title}</div>
+          <div style="color:var(--txt2);font-size:12px;line-height:1.6">${n.msg.length>130?n.msg.slice(0,130)+'…':n.msg}</div>
+        </div>
+      </div>
+      <div class="n-meta">
+        <span><i class="fa-regular fa-clock"></i> ${n.ts}</span>
+        <button class="btn btn-c" style="padding:3px 9px;font-size:10px" onclick="viewNotice('${n.id}')"><i class="fa-solid fa-eye"></i> Read</button>
+        <button class="wa-btn" style="padding:5px 10px;font-size:10px" onclick='shareWA(${JSON.stringify(n).replace(/'/g,"&#39;")})'><i class="fa-brands fa-whatsapp"></i></button>
+        <button class="ibtn" style="background:var(--rose-dim);color:#ff7095" onclick="delNotice('${n.id}')"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>`).join('');
+  updNDot();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  EDIT & DELETE RECORDS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function openEdit(id){
+  const r=D.att.find(a=>a.id===id);if(!r)return;
+  document.getElementById('ed-id').value=id;
+  document.getElementById('ed-info').innerHTML=`<strong>${r.empName}</strong> &nbsp;·&nbsp; <span style="font-family:var(--mono)">${r.date}</span> &nbsp;·&nbsp; <span style="color:var(--txt3)">${r.empRole||''}</span>`;
+  document.getElementById('ed-in').value=r.inTime||'';
+  document.getElementById('ed-out').value=r.outTime||'';
+  document.getElementById('ed-st').value=r.status||'present';
+  openM('ed-m');
+}
+
+async function saveEdit(){
+  const id=parseInt(document.getElementById('ed-id').value);
+  const r=D.att.find(a=>a.id===id);if(!r){toast('Record not found','e');return}
+  const inT=document.getElementById('ed-in').value;
+  const outT=document.getElementById('ed-out').value;
+  const status=document.getElementById('ed-st').value;
+  if(!inT){toast('Clock-in time required','e');return}
+  const emp=D.emps.find(e=>e.id===r.empId);
+  const wasLate=r.status==='late',nowLate=status==='late';
+  r.inTime=inT;r.outTime=outT||null;r.status=status;
+  if(inT&&outT){r.hours=calcHrs(inT,outT);r.ot=calcOT(r.hours,emp);}
+  else{r.hours=0;r.ot=0;}
+  if(emp){
+    if(!wasLate&&nowLate)emp.lateCount=(emp.lateCount||0)+1;
+    if(wasLate&&!nowLate)emp.lateCount=Math.max(0,(emp.lateCount||0)-1);
+    await sbSaveEmp(emp);
+  }
+  await sbSaveAtt(r);
+  closeM('ed-m');
+  toast('Record updated','s');rdAdmin();rdDash();rdClock();
+}
+
+async function delRec(id){
+  const r=D.att.find(a=>a.id===id);if(!r)return;
+  if(!confirm(`Delete record for ${r.empName} on ${r.date}?`))return;
+  if(r.status==='late'){const emp=D.emps.find(e=>e.id===r.empId);if(emp){emp.lateCount=Math.max(0,(emp.lateCount||0)-1);await sbSaveEmp(emp);}}
+  D.att=D.att.filter(a=>a.id!==id);
+  await sbDelAtt(id);
+  toast('Record deleted','w');renderAtt();rdDash();rdClock();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  MANUAL ENTRY
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+async function manSave(){
+  const eid=parseInt(document.getElementById('m-emp').value);
+  const date=document.getElementById('m-d').value;
+  const inT=document.getElementById('m-in').value;
+  const outT=document.getElementById('m-out').value;
+  if(!eid||!date||!inT){toast('Employee, date & in-time required','e');return}
+  const emp=D.emps.find(e=>e.id===eid);if(!emp)return;
+  const late=isLate(eid,inT);
+  const hours=outT?calcHrs(inT,outT):0;
+  const ot=outT?calcOT(hours,emp):0;
+  let rec=D.att.find(a=>a.empId===eid&&a.date===date);
+  if(!rec){
+    rec={id:Date.now(),empId:eid,empName:emp.name,empRole:emp.role,
+      date,inTime:inT,outTime:outT||null,hours,ot,
+      lateReason:late?'(manual entry)':'',outReason:'',status:late?'late':'present'};
+    D.att.push(rec);
+    if(late)emp.lateCount=(emp.lateCount||0)+1;
+  } else {
+    const was=rec.status==='late',now2=late;
+    rec.inTime=inT;rec.outTime=outT||rec.outTime;
+    if(rec.inTime&&rec.outTime){rec.hours=calcHrs(rec.inTime,rec.outTime);rec.ot=calcOT(rec.hours,emp);}
+    rec.status=late?'late':'present';
+    if(!was&&now2)emp.lateCount=(emp.lateCount||0)+1;
+    if(was&&!now2)emp.lateCount=Math.max(0,(emp.lateCount||0)-1);
+  }
+  await sbSaveAtt(rec);
+  await sbSaveEmp(emp);
+  toast(`Saved: ${emp.name} on ${date}`,'s');
+  renderAtt();rdDash();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  ADMIN
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function rdAdmin(){
+  fillDrops();
+  const eb=document.getElementById('emp-b');
+  document.getElementById('emp-ct').textContent=D.emps.length;
+  if(!D.emps.length)eb.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--txt3);padding:24px;font-style:italic">No employees yet</td></tr>';
+  else{
+    const dk=activeDayKey();
+    eb.innerHTML=D.emps.map((e,i)=>{
+      const grace=parseInt(e.grace)||20;
+      const[sh,sm]=e.start.split(':').map(Number);
+      const cutMin=sh*60+sm+grace;
+      const ch=Math.floor(cutMin/60),cm=cutMin%60;
+      const cutStr=`${pad(ch)}:${pad(cm)}`;
+      const todayRec=D.att.find(a=>a.empId===e.id&&a.date===dk);
+      let todayBadge='';
+      if(todayRec){
+        const bc=todayRec.status==='late'?'bL':todayRec.status==='present'?'bP':'bA';
+        const inOut=todayRec.outTime?`${todayRec.inTime}→${todayRec.outTime}`:(todayRec.inTime?`IN ${todayRec.inTime}`:'');
+        todayBadge=`<span class="badge ${bc}" style="font-size:8px">${todayRec.status} ${inOut}</span>`;
+      }
+      return`<tr>
+        <td style="width:42px">${getEmpPhotoEl(e.id,e.name,i,36)}</td>
+        <td><div><div style="font-weight:600">${e.name}</div>${todayBadge}</div></td>
+        <td style="color:var(--txt2)">${e.role}</td>
+        <td style="color:var(--txt3)">${e.dept||'—'}</td>
+        <td style="font-size:10px"><span style="font-family:var(--mono);color:var(--blue2)">${e.start}–${e.end}</span></td>
+        <td><span class="badge ${e.lateCount>0?'bL':'bN'}">${e.lateCount}</span></td>
+        <td><span class="badge ${Math.floor(e.lateCount/3)>0?'bA':'bN'}">${Math.floor(e.lateCount/3)}</span></td>
+        <td><div style="display:flex;gap:4px">
+          <button class="ibtn" style="background:var(--blue-dim);color:var(--blue2)" onclick="openEmpProfile(${e.id})" title="View Profile"><i class="fa-solid fa-eye"></i></button>
+          <button class="ibtn" style="background:var(--rose-dim);color:#ff7095" onclick="delEmp(${e.id})"><i class="fa-solid fa-trash"></i></button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+
+  const pl=D.leaves.filter(l=>l.status==='pending');
+  document.getElementById('pl-ct').textContent=pl.length+' pending';
+  const plb=document.getElementById('pl-b');
+  if(!pl.length)plb.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--txt3);padding:24px;font-style:italic">No pending</td></tr>';
+  else plb.innerHTML=pl.map(l=>`<tr class="rPEN">
+    <td><strong>${l.empName}</strong></td>
+    <td style="font-family:var(--mono)">${l.from}→${l.to}</td><td>${l.days}d</td>
+    <td><span class="badge bV">${l.type}</span></td>
+    <td><span class="reason-clickable" onclick="openLeaveReason('${l.empName}','${l.type}',${JSON.stringify(l.reason)})">${l.reason.length>25?l.reason.slice(0,25)+'…':l.reason}</span></td>
+    <td><div style="display:flex;gap:4px">
+      <button class="ibtn" style="background:var(--green-dim);color:var(--green2)" onclick="actLeave('${l.id}',true)"><i class="fa-solid fa-check"></i></button>
+      <button class="ibtn" style="background:var(--rose-dim);color:#ff7095" onclick="actLeave('${l.id}',false)"><i class="fa-solid fa-xmark"></i></button>
+    </div></td>
+  </tr>`).join('');
+
+  const md=document.getElementById('m-d');if(md&&!md.value)md.value=todayKey();
+
+  // Sync lock button
+  const lbl=document.getElementById('adm-lock-lbl');
+  const btn=document.getElementById('adm-lock-toggle');
+  if(lbl&&btn){
+    if(CFG.admLock){lbl.textContent='Lock Enabled';btn.style.color='var(--green2)';}
+    else{lbl.textContent='Lock Disabled';btn.style.color='#ff7095';}
+  }
+
+  renderAtt();
+}
+
+function renderAtt(){
+  const fd=document.getElementById('att-fd')?.value||'';
+  const all=fd?D.att.filter(a=>a.date===fd):[...D.att].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,80);
+  const tb=document.getElementById('att-b');if(!tb)return;
+  if(!all.length){tb.innerHTML=`<tr><td colspan="9" style="text-align:center;color:var(--txt3);padding:24px;font-style:italic">${fd?'No records on this date':'No records yet'}</td></tr>`;return}
+  tb.innerHTML=all.map(r=>{
+    const bc=r.status==='late'?'bL':r.status==='present'?'bP':'bA';
+    const ot=r.ot>0?`<span class="ot-tag"><i class="fa-solid fa-bolt"></i>${r.ot}h</span>`:'<span style="color:var(--txt3)">—</span>';
+    return`<tr class="${r.status==='late'?'rL':''}">
+      <td style="font-family:var(--mono);color:var(--txt2)">${r.date}</td>
+      <td><strong>${r.empName}</strong></td>
+      <td style="font-family:var(--mono);color:var(--green2)">${r.inTime||'—'}</td>
+      <td style="font-family:var(--mono);color:#ff7095">${r.outTime||'—'}</td>
+      <td style="font-family:var(--mono);color:var(--txt2)">${r.hours?r.hours+'h':'—'}</td>
+      <td>${ot}</td>
+      <td><span class="badge ${bc}">${r.status}</span></td>
+      <td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt3);font-size:10px" title="${r.lateReason||''}">${r.lateReason||'—'}</td>
+      <td><div style="display:flex;gap:4px">
+        <button class="ibtn" style="background:var(--blue-dim);color:var(--blue2)" onclick="openEdit(${r.id})"><i class="fa-solid fa-pen"></i></button>
+        <button class="ibtn" style="background:var(--rose-dim);color:#ff7095" onclick="delRec(${r.id})"><i class="fa-solid fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  REPORTS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let _rD=[],_rF='all',_rPfx='',_rMode='overall';
+
+function rdRepInit(){
+  const n=new Date();
+  document.getElementById('r-mo').value=n.getMonth();
+  const ys=document.getElementById('r-yr');ys.innerHTML='';
+  for(let y=n.getFullYear();y>=n.getFullYear()-5;y--)ys.innerHTML+=`<option value="${y}">${y}</option>`;
+  // Fill individual employee dropdown
+  const re=document.getElementById('r-emp');
+  if(re){
+    re.innerHTML='<option value="">— Select Employee —</option>';
+    D.emps.forEach(e=>re.innerHTML+=`<option value="${e.id}">${e.name} — ${e.role}</option>`);
+  }
+  // Sync lock toggle button state
+  const lbl=document.getElementById('adm-lock-lbl');
+  const btn=document.getElementById('adm-lock-toggle');
+  if(lbl&&btn){
+    if(CFG.admLock){lbl.textContent='Lock Enabled';btn.style.color='var(--green2)';}
+    else{lbl.textContent='Lock Disabled';btn.style.color='#ff7095';}
+  }
+}
+
+function setRMode(mode, btn){
+  _rMode=mode;
+  const ow=document.getElementById('rmode-overall');
+  const oi=document.getElementById('rmode-individual');
+  const ew=document.getElementById('r-emp-wrap');
+  if(mode==='overall'){
+    ow.style.background='var(--cyan-dim)';ow.style.color='var(--cyan2)';
+    oi.style.background='transparent';oi.style.color='var(--txt3)';
+    if(ew)ew.style.display='none';
+    document.getElementById('r-fbar').style.display='none';
+  } else {
+    oi.style.background='var(--cyan-dim)';oi.style.color='var(--cyan2)';
+    ow.style.background='transparent';ow.style.color='var(--txt3)';
+    if(ew)ew.style.display='block';
+    // Fill employee dropdown
+    const re=document.getElementById('r-emp');
+    if(re){
+      re.innerHTML='<option value="">— Select Employee —</option>';
+      D.emps.forEach(e=>re.innerHTML+=`<option value="${e.id}">${e.name} — ${e.role}</option>`);
+    }
+  }
+  // Reset display
+  document.getElementById('r-sg').style.display='none';
+  document.getElementById('r-panel').style.display='none';
+  document.getElementById('r-fbar').style.display='none';
+  document.getElementById('r-indv-card').style.display='none';
+}
+
+
+function setRF(f,btn){
+  _rF=f;
+  document.querySelectorAll('.fchip').forEach(c=>c.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  renderRTable();
+}
+
+function genReport(){
+  const m=parseInt(document.getElementById('r-mo').value);
+  const y=parseInt(document.getElementById('r-yr').value);
+  _rPfx=`${y}-${pad(m+1)}`;
+  document.getElementById('r-lbl').textContent=`${MONTHS[m]} ${y}`;
+
+  if(_rMode==='individual'){
+    const eid=parseInt(document.getElementById('r-emp').value);
+    if(!eid){toast('Please select an employee','e');return}
+    genIndividualReport(eid, m, y);
+    return;
+  }
+
+  // ── OVERALL MODE ──
+  const mR=D.att.filter(a=>a.date.startsWith(_rPfx));
+  const totP=mR.filter(r=>r.status==='present').length;
+  const totL=mR.filter(r=>r.status==='late').length;
+  const totH=mR.reduce((s,r)=>s+(r.hours||0),0);
+  const totOT=mR.reduce((s,r)=>s+(r.ot||0),0);
+  const totLv=D.leaves.filter(l=>l.status==='approved'&&l.from.startsWith(_rPfx)).reduce((s,l)=>s+l.days,0);
+  const sg=document.getElementById('r-sg');sg.style.display='grid';
+  sg.innerHTML=`
+    <div class="sc"><div class="sc-ico" style="color:var(--green)"><i class="fa-solid fa-user-check"></i></div><div class="sc-val" style="color:var(--green2)">${totP}</div><div class="sc-lbl">Present</div></div>
+    <div class="sc"><div class="sc-ico" style="color:var(--amber)"><i class="fa-solid fa-clock"></i></div><div class="sc-val" style="color:var(--amber)">${totL}</div><div class="sc-lbl">Late</div></div>
+    <div class="sc"><div class="sc-ico" style="color:var(--blue2)"><i class="fa-solid fa-bolt"></i></div><div class="sc-val" style="color:var(--blue2)">${totOT.toFixed(1)}</div><div class="sc-lbl">OT Hours</div></div>
+    <div class="sc"><div class="sc-ico" style="color:var(--violet)"><i class="fa-solid fa-umbrella-beach"></i></div><div class="sc-val" style="color:var(--violet)">${totLv}</div><div class="sc-lbl">Leave Days</div></div>`;
+  document.getElementById('r-panel').style.display='block';
+  document.getElementById('r-fbar').style.display='flex';
+  const wD=26;
+  _rD=D.emps.map((emp,i)=>{
+    const er=mR.filter(r=>r.empId===emp.id);
+    const pr=er.filter(r=>r.status==='present').length;
+    const lt=er.filter(r=>r.status==='late').length;
+    const lv=D.leaves.filter(l=>l.empId===emp.id&&l.from.startsWith(_rPfx)&&l.status==='approved').reduce((s,l)=>s+l.days,0);
+    const ab=Math.max(0,wD-pr-lt-lv);
+    const offs=Math.floor(emp.lateCount/3);
+    const hrs=er.reduce((s,r)=>s+(r.hours||0),0);
+    const ot=er.reduce((s,r)=>s+(r.ot||0),0);
+    const pct=Math.round(((pr+lt)/wD)*100);
+    return{emp,i,pr,lt,lv,ab,offs,hrs,ot,pct};
+  });
+  renderRTable();
+  renderTopEmployees(_rPfx);
+}
+
+function renderRTable(){
+  let data=[..._rD];
+  if(_rF==='late1')data=data.filter(d=>d.lt===1);
+  else if(_rF==='late2')data=data.filter(d=>d.lt===2);
+  else if(_rF==='late3')data=data.filter(d=>d.lt>=3);
+  else if(_rF==='perfect')data=data.filter(d=>d.lt===0&&d.ab===0);
+  else if(_rF==='ot')data=data.filter(d=>d.ot>0);
+  document.getElementById('r-body').innerHTML=data.map(({emp,i,pr,lt,lv,ab,offs,hrs,ot,pct})=>{
+    const pc=pct>=90?'var(--green)':pct>=75?'var(--amber)':'var(--rose)';
+    return`<tr>
+      <td><div style="display:flex;align-items:center;gap:7px">${getEmpPhotoEl(emp.id,emp.name,i,28)}<strong style="cursor:pointer;color:var(--blue2)" onclick="openEmpProfile(${emp.id})">${emp.name}</strong></div></td>
+      <td style="color:var(--txt3)">${emp.dept||'—'}</td>
+      <td style="color:var(--green2);font-family:var(--mono)">${pr}</td>
+      <td style="text-align:center">${lt===1?`<span class="badge bL">1×</span>`:'<span style="color:var(--txt3)">—</span>'}</td>
+      <td style="text-align:center">${lt===2?`<span class="badge bL">2×</span>`:'<span style="color:var(--txt3)">—</span>'}</td>
+      <td style="text-align:center">${lt>=3?`<span class="badge bA">${lt}× → ${Math.floor(lt/3)} OFF</span>`:'<span style="color:var(--txt3)">—</span>'}</td>
+      <td style="color:#ff7095;font-family:var(--mono)">${ab}</td>
+      <td style="color:var(--violet);font-family:var(--mono)">${lv}</td>
+      <td style="color:${offs>0?'#ff7095':'var(--txt3)'};font-family:var(--mono)">${offs}</td>
+      <td style="font-family:var(--mono);color:var(--txt2)">${hrs.toFixed(1)}h</td>
+      <td style="font-family:var(--mono);color:var(--blue2)">${ot>0?ot.toFixed(1)+'h':'—'}</td>
+      <td><div style="display:flex;align-items:center;gap:5px"><div class="prog" style="flex:1"><div class="prog-f" style="width:${pct}%;background:${pc}"></div></div><span style="color:${pc};font-weight:800;min-width:28px;font-size:11px;font-family:var(--mono)">${pct}%</span></div></td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="12" style="text-align:center;color:var(--txt3);padding:24px;font-style:italic">No data for this filter</td></tr>';
+  document.getElementById('r-tbl-overall').style.display='';
+  document.getElementById('r-tbl-indv').style.display='none';
+}
+
+function genIndividualReport(eid, m, y){
+  const emp = D.emps.find(e=>e.id===eid);
+  if(!emp){toast('Employee not found','e');return}
+  const pfx=`${y}-${pad(m+1)}`;
+  const er=D.att.filter(a=>a.empId===eid&&a.date.startsWith(pfx));
+  const pr=er.filter(r=>r.status==='present').length;
+  const lt=er.filter(r=>r.status==='late').length;
+  const lv=D.leaves.filter(l=>l.empId===eid&&l.from.startsWith(pfx)&&l.status==='approved').reduce((s,l)=>s+l.days,0);
+  const hrs=er.reduce((s,r)=>s+(r.hours||0),0);
+  const ot=er.reduce((s,r)=>s+(r.ot||0),0);
+  const wD=26;
+  const ab=Math.max(0,wD-pr-lt-lv);
+  const pct=Math.round(((pr+lt)/wD)*100);
+  const pc=pct>=90?'var(--green)':pct>=75?'var(--amber)':'var(--rose)';
+  const offs=Math.floor(emp.lateCount/3);
+
+  // Summary stats
+  const sg=document.getElementById('r-sg');sg.style.display='grid';
+  sg.innerHTML=`
+    <div class="sc"><div class="sc-ico" style="color:var(--green)"><i class="fa-solid fa-user-check"></i></div><div class="sc-val" style="color:var(--green2)">${pr}</div><div class="sc-lbl">Present</div></div>
+    <div class="sc"><div class="sc-ico" style="color:var(--amber)"><i class="fa-solid fa-clock"></i></div><div class="sc-val" style="color:var(--amber)">${lt}</div><div class="sc-lbl">Late</div></div>
+    <div class="sc"><div class="sc-ico" style="color:var(--rose)"><i class="fa-solid fa-circle-minus"></i></div><div class="sc-val" style="color:#ff7095">${ab}</div><div class="sc-lbl">Absent</div></div>
+    <div class="sc"><div class="sc-ico" style="color:var(--blue2)"><i class="fa-solid fa-bolt"></i></div><div class="sc-val" style="color:var(--blue2)">${ot.toFixed(1)}</div><div class="sc-lbl">OT Hrs</div></div>`;
+
+  // Individual summary card
+  const icard=document.getElementById('r-indv-card');
+  icard.style.display='block';
+  icard.innerHTML=`<div style="background:linear-gradient(135deg,rgba(0,30,60,.6),rgba(0,50,40,.5));border:1px solid rgba(10,79,212,.25);border-radius:var(--r2);padding:16px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      ${av(emp.name,D.emps.indexOf(emp))}
+      <div>
+        <div style="font-family:var(--display);font-size:16px;font-weight:800;color:var(--txt)">${emp.name}</div>
+        <div style="font-size:11px;color:var(--txt3)">${emp.role}${emp.dept?' · '+emp.dept:''} &nbsp;·&nbsp; Shift: <span style="font-family:var(--mono);color:var(--blue2)">${emp.start}–${emp.end}</span></div>
+      </div>
+      <div style="margin-left:auto;text-align:right">
+        <div style="font-family:var(--mono);font-size:28px;font-weight:800;color:${pc}">${pct}%</div>
+        <div style="font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:.6px">Attendance</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <span class="badge bP"><i class="fa-solid fa-circle-check"></i> ${pr} Present</span>
+      <span class="badge bL"><i class="fa-solid fa-clock"></i> ${lt} Late</span>
+      <span class="badge bA"><i class="fa-solid fa-circle-minus"></i> ${ab} Absent</span>
+      <span class="badge bV"><i class="fa-solid fa-umbrella-beach"></i> ${lv} Leave</span>
+      ${offs>0?`<span class="badge bA"><i class="fa-solid fa-ban"></i> ${offs} OFF Deducted</span>`:''}
+      <span class="badge bC"><i class="fa-solid fa-bolt"></i> ${ot.toFixed(1)}h OT</span>
+      <span class="badge bN"><i class="fa-solid fa-clock"></i> ${hrs.toFixed(1)}h Total</span>
+    </div>
+  </div>`;
+
+  // Daily breakdown table
+  document.getElementById('r-panel').style.display='block';
+  document.getElementById('r-fbar').style.display='none';
+  document.getElementById('r-tbl-overall').style.display='none';
+  document.getElementById('r-tbl-indv').style.display='';
+  const tb=document.getElementById('r-body-indv');
+  if(!er.length){
+    tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--txt3);padding:24px;font-style:italic">No records this month</td></tr>';
+    return;
+  }
+  const sorted=[...er].sort((a,b)=>a.date.localeCompare(b.date));
+  tb.innerHTML=sorted.map(r=>{
+    const d=new Date(r.date+'T12:00:00');
+    const day=DAYS_W[d.getDay()];
+    const bc=r.status==='late'?'bL':r.status==='present'?'bP':'bA';
+    const ot=r.ot>0?`<span class="ot-tag"><i class="fa-solid fa-bolt"></i>${r.ot.toFixed(1)}h</span>`:'<span style="color:var(--txt3)">—</span>';
+    return`<tr class="${r.status==='late'?'rL':''}">
+      <td style="font-family:var(--mono);color:var(--txt2)">${r.date}</td>
+      <td style="color:var(--txt3);font-size:10px">${day}</td>
+      <td style="font-family:var(--mono);color:var(--green2)">${r.inTime||'—'}</td>
+      <td style="font-family:var(--mono);color:#ff7095">${r.outTime||'—'}</td>
+      <td style="font-family:var(--mono);color:var(--txt2)">${r.hours?r.hours.toFixed(1)+'h':'—'}</td>
+      <td>${ot}</td>
+      <td><span class="badge ${bc}">${r.status}</span></td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt3);font-size:10px" title="${r.lateReason||''}">${r.lateReason||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  EXPORT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function getExportData(){
+  const m=parseInt(document.getElementById('r-mo').value);
+  const y=parseInt(document.getElementById('r-yr').value);
+  const pfx=`${y}-${pad(m+1)}`;
+  const wD=26;
+  const att=D.att.filter(a=>a.date.startsWith(pfx)).map(r=>({
+    'Date':r.date,'Employee':r.empName,'Designation':r.empRole||'',
+    'Clock In':r.inTime||'','Clock Out':r.outTime||'',
+    'Regular Hours':r.hours||0,'Overtime Hours':r.ot||0,
+    'Status':r.status,'Late Reason':r.lateReason||'','Out Reason':r.outReason||''
+  }));
+  const sum=D.emps.map(emp=>{
+    const er=D.att.filter(r=>r.empId===emp.id&&r.date.startsWith(pfx));
+    const pr=er.filter(r=>r.status==='present').length;
+    const lt=er.filter(r=>r.status==='late').length;
+    const lv=D.leaves.filter(l=>l.empId===emp.id&&l.from.startsWith(pfx)&&l.status==='approved').reduce((s,l)=>s+l.days,0);
+    const ab=Math.max(0,wD-pr-lt-lv);
+    const hrs=er.reduce((s,r)=>s+(r.hours||0),0);
+    const ot=er.reduce((s,r)=>s+(r.ot||0),0);
+    return{
+      'Employee':emp.name,'Designation':emp.role,'Department':emp.dept||'',
+      'Shift':emp.start+'–'+emp.end,'Grace Mins':emp.grace||20,
+      'Present':pr,'Late':lt,'Late 1×':lt===1?1:0,'Late 2×':lt===2?1:0,'Late 3×+':lt>=3?lt:0,
+      'Absent':ab,'Leave Days':lv,'Total Late Count':emp.lateCount,
+      'OFFs Deducted':Math.floor(emp.lateCount/3),
+      'Regular Hours':hrs.toFixed(2),'Overtime Hours':ot.toFixed(2),
+      'Attendance %':Math.round(((pr+lt)/wD)*100)+'%'
+    };
+  });
+  const lv=D.leaves.filter(l=>l.from.startsWith(pfx)).map(l=>({'Employee':l.empName,'From':l.from,'To':l.to,'Days':l.days,'Type':l.type,'Reason':l.reason,'Status':l.status,'Applied':l.applied}));
+  const sun=D.sundays.filter(s=>s.date.startsWith(pfx)).map(s=>({'Date':s.date,'Employee 1':s.e1,'Employee 2':s.e2||'—','Notes':s.notes}));
+  return{att,sum,lv,sun,month:MONTHS[m],year:y};
+}
+
+function exportXL(){
+  if(!D.att.length&&!D.emps.length){toast('No data to export','w');return}
+  const{att,sum,lv,sun,month,year}=getExportData();
+  const wb=XLSX.utils.book_new();
+
+  // Helper: add styled sheet
+  function addSheet(data,name,headerColor){
+    if(!data.length)data=[{Note:'No records this period'}];
+    const ws=XLSX.utils.json_to_sheet(data);
+    const cols=Object.keys(data[0]||{});
+    ws['!cols']=cols.map(k=>({wch:Math.max(k.length+4,16)}));
+
+    // Style header row
+    const hColor=headerColor||'1A3A5C';
+    const range=XLSX.utils.decode_range(ws['!ref']||'A1');
+    for(let c=range.s.c;c<=range.e.c;c++){
+      const addr=XLSX.utils.encode_cell({r:0,c});
+      if(!ws[addr])continue;
+      ws[addr].s={
+        font:{bold:true,color:{rgb:'FFFFFF'},name:'Calibri',sz:11},
+        fill:{fgColor:{rgb:hColor},patternType:'solid'},
+        alignment:{horizontal:'center',vertical:'center',wrapText:true},
+        border:{bottom:{style:'medium',color:{rgb:'00E5FF'}}}
+      };
+    }
+    ws['!rows']=[{hpt:22}];
+
+    // Alternate row colors + status highlighting
+    for(let r=1;r<=range.e.r;r++){
+      const rowBg=r%2===0?'0A1525':'060D17';
+      for(let c=range.s.c;c<=range.e.c;c++){
+        const addr=XLSX.utils.encode_cell({r,c});
+        if(!ws[addr])ws[addr]={t:'s',v:''};
+        const v=String(ws[addr].v||'').toUpperCase();
+        let fillColor=rowBg;
+        let fontColor='C8DCF0';
+        if(v==='PRESENT'){fillColor='0D3320';fontColor='39FF14';}
+        else if(v==='LATE'){fillColor='3D2800';fontColor='FFB340';}
+        else if(v==='ABSENT'){fillColor='3D0010';fontColor='FF3D71';}
+        ws[addr].s={
+          fill:{fgColor:{rgb:fillColor},patternType:'solid'},
+          font:{color:{rgb:fontColor},name:'Calibri',sz:10},
+          alignment:{vertical:'center'},
+          border:{bottom:{style:'thin',color:{rgb:'1A2E44'}}}
+        };
+      }
+    }
+    XLSX.utils.book_append_sheet(wb,ws,name);
+  }
+
+  // Attendance Records
+  const attFull=D.att.filter(a=>a.date.startsWith(_rPfx||`${year}-${pad(parseInt(document.getElementById('r-mo').value)+1)}`)).map(r=>{
+    const emp=D.emps.find(e=>e.id===r.empId);
+    const grace=emp?parseInt(emp.grace)||20:20;
+    return{
+      'Date':r.date,
+      'Employee':r.empName,
+      'Designation':r.empRole||'',
+      'Department':emp?emp.dept||'':'',
+      'Shift':(emp?emp.start+' – '+emp.end:''),
+      'Grace (mins)':grace,
+      'Clock In':r.inTime||'',
+      'Clock Out':r.outTime||'',
+      'Regular Hours':r.hours?parseFloat(r.hours.toFixed(2)):0,
+      'Overtime Hours':r.ot?parseFloat(r.ot.toFixed(2)):0,
+      'Status':(r.status||'').toUpperCase(),
+      'Late Reason':r.lateReason||'',
+      'Out Reason':r.outReason||''
+    };
+  });
+
+  addSheet(attFull.length?attFull:att,'Attendance Records','0A2A4A');
+  addSheet(sum,'Monthly Summary','1A3A1A');
+  addSheet(lv,'Leave Records','2A1A4A');
+  addSheet(sun,'Sunday Shifts','0A2A3A');
+
+  // Stats sheet with color
+  const statsData=[
+    {'Metric':'Total Employees','Value':D.emps.length},
+    {'Metric':'Total Records This Month','Value':attFull.length},
+    {'Metric':'Total Present Days','Value':attFull.filter(r=>r.Status==='PRESENT').length},
+    {'Metric':'Total Late Days','Value':attFull.filter(r=>r.Status==='LATE').length},
+    {'Metric':'Total Overtime Hours','Value':attFull.reduce((s,r)=>s+(r['Overtime Hours']||0),0).toFixed(2)},
+    {'Metric':'Export Generated','Value':new Date().toLocaleString()},
+    {'Metric':'Month','Value':month+' '+year},
+  ];
+  addSheet(statsData,'Summary Stats','3A1A00');
+
+  XLSX.writeFile(wb,`CCS_Attendance_${month}_${year}.xlsx`);
+  toast('✅ Excel downloaded — colourful & styled!','s');
+}
+
+function exportCSV(){
+  const{att,month,year}=getExportData();
+  if(!att.length){toast('No attendance data for this month','w');return}
+  const keys=Object.keys(att[0]);
+  const csv=[keys.join(','),...att.map(r=>keys.map(k=>`"${String(r[k]).replace(/"/g,'""')}"`).join(','))].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=`CCS_Attendance_${month}_${year}.csv`;
+  a.click();
+  toast('✅ CSV downloaded!','s');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  PWA — Install & Service Worker
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let _dPr=null;
+
+// Register service worker from blob so single-file works
+(function registerSW(){
+  if(!('serviceWorker' in navigator))return;
+  const swCode=`
+    const CACHE='ccs-v7';
+    const FILES=['./',location.href];
+    self.addEventListener('install',e=>{
+      e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).catch(()=>{}));
+      self.skipWaiting();
+    });
+    self.addEventListener('activate',e=>{
+      e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+      self.clients.claim();
+    });
+    self.addEventListener('fetch',e=>{
+      e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('./'))));
+    });
+  `;
+  const swBlob=new Blob([swCode],{type:'application/javascript'});
+  const swUrl=URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+})();
+
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();_dPr=e;
+  document.getElementById('inst-bar').classList.add('show');
+  // Show install button in admin card
+  const ab=document.getElementById('adm-install-btn');
+  if(ab)ab.style.display='flex';
+  // Show in install guide
+  const gib=document.getElementById('ig-android-install-btn');
+  if(gib)gib.style.display='block';
+});
+
+window.addEventListener('appinstalled',()=>{
+  toast('🎉 CCS Portal installed on home screen!','s');
+  document.getElementById('inst-bar').classList.remove('show');
+  _dPr=null;
+});
+
+document.getElementById('inst-do').addEventListener('click',doInstall);
+document.getElementById('inst-x').addEventListener('click',()=>document.getElementById('inst-bar').classList.remove('show'));
+
+function doInstall(){
+  if(_dPr){
+    _dPr.prompt();
+    _dPr.userChoice.then(r=>{
+      if(r.outcome==='accepted')toast('Installing CCS Portal… 📱','s');
+      _dPr=null;
+      document.getElementById('inst-bar').classList.remove('show');
+    });
+  } else {
+    openInstallGuide();
+  }
+}
+
+// iOS detection — show banner immediately
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.navigator.standalone){
+  const b=document.getElementById('inst-bar');
+  b.innerHTML=`
+    <i class="fa-brands fa-apple" style="font-size:16px"></i>
+    <span>Add <strong>CCS Portal</strong> to your iPhone home screen — tap below for guide</span>
+    <button class="inst-btn" onclick="openInstallGuide();igTab('ios')" style="background:rgba(255,255,255,.15);color:#fff"><i class="fa-solid fa-book-open"></i> How to Install</button>
+    <button id="inst-x" onclick="this.parentElement.classList.remove('show')" style="background:transparent;border:1px solid var(--edge2);color:var(--txt3);border-radius:6px;padding:3px 8px;cursor:pointer;font-size:11px">✕</button>
+  `;
+  b.classList.add('show');
+}
+
+// Install Guide modal logic
+function openInstallGuide(){
+  document.getElementById('ig-url').textContent=location.href.length>60?location.href.slice(0,57)+'…':location.href;
+  // Auto-detect platform
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)) igTab('ios');
+  else igTab('android');
+  openM('ig-m');
+}
+
+function igTab(tab){
+  document.getElementById('ig-android').style.display=tab==='android'?'block':'none';
+  document.getElementById('ig-ios').style.display=tab==='ios'?'block':'none';
+  const ta=document.getElementById('ig-tab-android');
+  const ti=document.getElementById('ig-tab-ios');
+  if(tab==='android'){
+    ta.style.borderBottomColor='var(--cyan)';ta.style.color='var(--cyan2)';ta.style.background='var(--blue-dim)';
+    ti.style.borderBottomColor='transparent';ti.style.color='var(--txt3)';ti.style.background='transparent';
+  } else {
+    ti.style.borderBottomColor='var(--cyan)';ti.style.color='var(--cyan2)';ti.style.background='var(--blue-dim)';
+    ta.style.borderBottomColor='transparent';ta.style.color='var(--txt3)';ta.style.background='transparent';
+  }
+}
+
+function copyLink(){
+  navigator.clipboard.writeText(location.href).then(()=>toast('Link copied! Share with team 🔗','s')).catch(()=>{
+    // Fallback
+    const el=document.createElement('textarea');
+    el.value=location.href;document.body.appendChild(el);el.select();
+    document.execCommand('copy');document.body.removeChild(el);
+    toast('Link copied!','s');
+  });
+}
+
+function shareWALink(){
+  const txt=encodeURIComponent(`📱 *CCS Attendance Portal*\n\nOpen this link in your phone browser and add it to home screen:\n${location.href}\n\n_Works on Android (Chrome) and iPhone (Safari)_`);
+  window.open(`https://wa.me/?text=${txt}`,'_blank');
+}
+
+// Manifest
+const mfData={
+  name:"CCS Attendance Portal",
+  short_name:"CCS",
+  description:"Cambridge Cloud Solutions — Staff Attendance Management",
+  display:"standalone",
+  orientation:"portrait",
+  background_color:"#020409",
+  theme_color:"#020409",
+  start_url:"./",
+  scope:"./",
+  icons:[
+    {src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23020d1f'/%3E%3Crect x='30' y='30' width='452' height='452' rx='80' fill='%23031428'/%3E%3Ccircle cx='256' cy='256' r='180' fill='none' stroke='%2300e5ff' stroke-width='8' opacity='0.2'/%3E%3Ccircle cx='256' cy='256' r='140' fill='none' stroke='%2300e5ff' stroke-width='4' opacity='0.15'/%3E%3Ctext x='256' y='310' text-anchor='middle' font-size='130' font-family='Arial Black,Arial' font-weight='900' fill='%2300e5ff' letter-spacing='-4'%3ECCS%3C/text%3E%3Crect x='100' y='340' width='312' height='6' rx='3' fill='%2339ff14' opacity='0.6'/%3E%3C/svg%3E",sizes:"512x512",type:"image/svg+xml"},
+    {src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%23020d1f'/%3E%3Ctext x='96' y='130' text-anchor='middle' font-size='72' font-family='Arial Black,Arial' font-weight='900' fill='%2300e5ff'%3ECCS%3C/text%3E%3Crect x='30' y='148' width='132' height='4' rx='2' fill='%2339ff14' opacity='0.7'/%3E%3C/svg%3E",sizes:"192x192",type:"image/svg+xml"}
+  ],
+  shortcuts:[
+    {name:"Clock In",short_name:"Clock In",description:"Mark attendance",url:"./",icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='20' fill='%23003d20'/%3E%3Ctext x='48' y='65' text-anchor='middle' font-size='48' fill='%2339ff14'%3E⏱%3C/text%3E%3C/svg%3E",sizes:"96x96"}]}
+  ]
+};
+document.getElementById('mf-link').href=URL.createObjectURL(new Blob([JSON.stringify(mfData)],{type:'application/json'}));
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  INIT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  EMPLOYEE PROFILE PHOTO HELPERS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function getEmpPhoto(empId){
+  return localStorage.getItem('ccs_photo_'+empId)||null;
+}
+
+function getEmpPhotoEl(empId,name,idx,size=36){
+  const photo=getEmpPhoto(empId);
+  if(photo){
+    return`<img src="${photo}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:2px solid var(--edge2);flex-shrink:0" alt="${name}"/>`;
+  }
+  return av(name,idx);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  EMPLOYEE PROFILE MODAL
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let _profEmpId=null;
+
+function openEmpProfile(empId){
+  const emp=D.emps.find(e=>e.id===empId);
+  if(!emp)return;
+  _profEmpId=empId;
+
+  // Photo
+  const photo=getEmpPhoto(empId);
+  const imgEl=document.getElementById('prof-photo-img');
+  const avEl=document.getElementById('prof-photo-av');
+  if(photo){
+    imgEl.src=photo;imgEl.style.display='block';avEl.style.display='none';
+  } else {
+    imgEl.style.display='none';
+    avEl.style.display='flex';
+    const idx=D.emps.indexOf(emp);
+    avEl.style.background=AV_C[idx%AV_C.length];
+    avEl.textContent=emp.name.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  }
+
+  // Basic info
+  document.getElementById('prof-name').textContent=emp.name;
+  document.getElementById('prof-role').textContent=emp.role;
+  document.getElementById('prof-dept').textContent=emp.dept||'No Department';
+
+  // All-time stats
+  const allRecs=D.att.filter(a=>a.empId===empId);
+  const present=allRecs.filter(r=>r.status==='present').length;
+  const lates=allRecs.filter(r=>r.status==='late').length;
+  const totalLeaves=D.leaves.filter(l=>l.empId===empId&&l.status==='approved').reduce((s,l)=>s+l.days,0);
+  const totalOT=allRecs.reduce((s,r)=>s+(r.ot||0),0);
+  const totalDays=allRecs.length;
+  const rate=totalDays>0?Math.round(((present+lates)/totalDays)*100):0;
+
+  document.getElementById('prof-present').textContent=present;
+  document.getElementById('prof-lates').textContent=lates;
+  document.getElementById('prof-leaves').textContent=totalLeaves;
+  document.getElementById('prof-shift').textContent=`${emp.start} – ${emp.end}`;
+  document.getElementById('prof-grace').textContent=`${emp.grace||20} minutes`;
+  document.getElementById('prof-latecount').textContent=`${emp.lateCount||0} total`;
+  document.getElementById('prof-offs').textContent=`${Math.floor((emp.lateCount||0)/3)} day(s)`;
+  document.getElementById('prof-ot').textContent=`${totalOT.toFixed(1)}h`;
+  document.getElementById('prof-rate').textContent=`${rate}%`;
+
+  // Recent attendance (last 10)
+  const recent=[...allRecs].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  const rb=document.getElementById('prof-recent');
+  if(!recent.length){
+    rb.innerHTML='<div style="padding:16px;text-align:center;color:var(--txt3);font-size:11px;font-style:italic">No attendance records yet</div>';
+  } else {
+    rb.innerHTML=`<table class="tbl" style="font-size:11px">
+      <thead><tr><th>Date</th><th>In</th><th>Out</th><th>Hrs</th><th>Status</th></tr></thead>
+      <tbody>${recent.map(r=>{
+        const bc=r.status==='late'?'bL':r.status==='present'?'bP':'bA';
+        return`<tr>
+          <td style="font-family:var(--mono);color:var(--txt2)">${r.date}</td>
+          <td style="color:var(--green2);font-family:var(--mono)">${r.inTime||'—'}</td>
+          <td style="color:#ff7095;font-family:var(--mono)">${r.outTime||'—'}</td>
+          <td style="font-family:var(--mono)">${r.hours?r.hours+'h':'—'}</td>
+          <td><span class="badge ${bc}">${r.status}</span></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+  }
+
+  openM('prof-m');
+}
+
+let _profEditInputId=null;
+
+function triggerProfilePhotoEdit(){
+  document.getElementById('prof-photo-input').click();
+}
+
+function saveProfilePhoto(input){
+  if(!input.files||!input.files[0]||!_profEmpId)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    localStorage.setItem('ccs_photo_'+_profEmpId,e.target.result);
+    // Update the modal photo
+    const imgEl=document.getElementById('prof-photo-img');
+    const avEl=document.getElementById('prof-photo-av');
+    imgEl.src=e.target.result;imgEl.style.display='block';avEl.style.display='none';
+    toast('Profile photo saved ✅','s');
+    rdAdmin();// refresh directory
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  LEAVE REASON MODAL
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function openLeaveReason(empName,type,reason){
+  document.getElementById('lreason-emp').textContent=empName;
+  document.getElementById('lreason-type').textContent=type;
+  document.getElementById('lreason-text').textContent=reason;
+  openM('lreason-m');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  TOP EMPLOYEE OF THE MONTH
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderTopEmployees(prefix){
+  const el=document.getElementById('r-top-emp');
+  if(!el)return;
+  if(_rMode==='individual'){el.style.display='none';return}
+
+  const mRecs=D.att.filter(a=>a.date.startsWith(prefix));
+  const scored=D.emps.map((emp,i)=>{
+    const er=mRecs.filter(r=>r.empId===emp.id);
+    if(!er.length)return null;
+    const lates=er.filter(r=>r.status==='late').length;
+    const present=er.filter(r=>r.status==='present').length;
+    const ot=er.reduce((s,r)=>s+(r.ot||0),0);
+    const score=present*10 - lates*5 + ot*2;
+    return{emp,i,lates,present,ot,score};
+  }).filter(Boolean).sort((a,b)=>b.score-a.score);
+
+  if(!scored.length){el.style.display='none';return}
+
+  const perfect=scored.filter(s=>s.lates===0);
+  const top3=scored.slice(0,3);
+  const medals=['🥇','🥈','🥉'];
+  const medalColors=['#FFD700','#C0C0C0','#CD7F32'];
+
+  // Build perfect attendance chips
+  let perfectHTML='';
+  if(perfect.length>0){
+    const chips=perfect.map(s=>'<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.25);border-radius:20px;font-size:10px;font-weight:700;color:var(--green2)">'+getEmpPhotoEl(s.emp.id,s.emp.name,s.i,18)+' '+s.emp.name+'</span>').join('');
+    perfectHTML='<div style="margin:8px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--green2)"><i class="fa-solid fa-star"></i> Perfect Attendance (0 lates):</span>'+chips+'</div>';
+  }
+
+  // Build top 3 rows
+  const topRows=top3.map(function(s,rank){
+    const lateStr=s.lates===0?'<i class="fa-solid fa-check-circle"></i> Zero lates':s.lates+' late(s)';
+    const lateColor=s.lates>0?'var(--amber)':'var(--green2)';
+    const otHTML=s.ot>0?'<div style="color:var(--blue2)">⚡ '+s.ot.toFixed(1)+'h OT</div>':'';
+    const mc=medalColors[rank];
+    return '<div class="top-emp-row">'
+      +'<div class="top-emp-rank" style="background:'+mc+'22;color:'+mc+';border:1px solid '+mc+'44">'+medals[rank]+'</div>'
+      +getEmpPhotoEl(s.emp.id,s.emp.name,s.i,32)
+      +'<div style="flex:1"><div style="font-weight:700;color:var(--txt)">'+s.emp.name+'</div>'
+      +'<div style="font-size:9px;color:var(--txt3)">'+s.emp.role+(s.emp.dept?' · '+s.emp.dept:'')+'</div></div>'
+      +'<div style="text-align:right;font-size:10px">'
+      +'<div style="color:var(--green2);font-weight:700">'+s.present+' present</div>'
+      +'<div style="color:'+lateColor+'">'+lateStr+'</div>'
+      +otHTML+'</div></div>';
+  }).join('');
+
+  el.style.display='block';
+  el.innerHTML='<div class="top-emp-card">'
+    +'<span class="top-emp-crown">🏆</span>'
+    +'<div class="top-emp-title">Top Employees of the Month</div>'
+    +'<div style="font-size:11px;color:var(--txt3);margin-bottom:4px">Ranked by: attendance × punctuality × overtime</div>'
+    +perfectHTML
+    +'<div class="top-emp-list">'+topRows+'</div>'
+    +'</div>';
+}
+
+(async function init(){
+  // Show loading overlay while fetching from Supabase
+  const loadDiv = document.createElement('div');
+  loadDiv.id='sb-loading';
+  loadDiv.style.cssText='position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:var(--font)';
+  loadDiv.innerHTML='<div style="font-size:36px">⏳</div><div style="font-family:var(--display);font-size:18px;font-weight:800;background:linear-gradient(90deg,var(--red2),var(--blue2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Loading CCS Portal…</div><div style="font-size:11px;color:var(--txt3)">Connecting to Supabase database</div>';
+  document.body.appendChild(loadDiv);
+
+  await loadAllData();
+
+  loadDiv.remove();
+
+  fillDrops();rdDash();rdNotice();updNDot();rdRepInit();
+  const dk=todayKey();
+  document.getElementById('lv-from').value=dk;
+  document.getElementById('lv-to').value=dk;
+  // Load WA numbers
+  const n1=document.getElementById('wa-num1');
+  const n2=document.getElementById('wa-num2');
+  if(n1)n1.value=CFG.waNum1||'+923451273461';
+  if(n2)n2.value=CFG.waNum2||'+923336427324';
+  // App pw hint
+  const hint=document.getElementById('app-pw-hint');
+  if(hint)hint.textContent=CFG.appPw||'ccs2024';
+  // Init notifications
+  renderNotifs();
+  showPinnedNotices();
+  // Apply saved theme on load
+  const saved=localStorage.getItem('ccs_theme');
+  if(saved==='dark'){
+    document.body.classList.add('dark');
+    const icon=document.getElementById('theme-icon');
+    if(icon)icon.className='fa-solid fa-sun';
+  }
+})();
+</script>
+</body>
+</html>
